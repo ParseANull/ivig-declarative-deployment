@@ -35,6 +35,12 @@ db:
   # DO NOT STORE sensitive data here! See documentation for secure alternatives!
   # password:
   dbtype:
+  # External production database settings:
+  # Set general.install.deployDb to false for Amazon Aurora and other external
+  # production databases. Set dbtype to POSTGRESQL. Set ip to the Aurora
+  # cluster endpoint or appropriate reader/writer endpoint required by the
+  # selected JDBC connection pattern. Use forcedJdbcUrl for an explicit URL
+  # when the generated URL is insufficient.
   ip:
   port:
   name: ivig

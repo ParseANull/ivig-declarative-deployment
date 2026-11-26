@@ -1,5 +1,8 @@
 # Recommended approach for a multi-stage project via Argo CD
 
+This guide is an implementation of the repository's [GitOps contract](GITOPS-CONTRACT.md).
+The contract remains valid with pure Helm or another Helm-based deployment tool.
+
 **TL;DR:** Use [this application manifest](examples/argo-app-manifest.yaml) as the starting point for your project.
 
 ## Short introduction to Argo CD
