@@ -160,6 +160,7 @@ This section provides a concise but high level overview of the setup process lis
    - Wait for the application to reach ready state
    - Log in to the IVIG console and list users as a smoke test
    - On errors, check the section on [troubleshooting](docs/PURE-HELM.md#troubleshooting)
+   - For fork-specific EKS evidence collection, use [EKS validation](docs/EKS-VALIDATION.md)
 
 ## Setup guide - Argo CD
 

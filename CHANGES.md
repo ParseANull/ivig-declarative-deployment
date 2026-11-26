@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## Fork baseline - 2026-11-26
+
+- Add target architecture and fork project documentation.
+- Add a prioritized implementation backlog.
+- Add initial gaps for production Aurora PostgreSQL, IVD topology, operational/reporting proxy routing, recovery, and reusable GitOps boundaries.
+- Record repository/upstream safety and the decision to retain internal PostgreSQL for demo/development only.
+- Document the external Amazon Aurora PostgreSQL configuration contract and recovery record requirements.
+- Document the IVD/SDS production topology contract and block implementation where official proxy and replication lifecycle evidence is missing.
+- Add coordinated and independent recovery contracts with compatibility records for application, database, directory, and infrastructure.
+- Add a component-level TLS and secret-security baseline with explicit verification gates.
+- Add repeatable Helm render assertions for demo and external data-tier modes and a GitHub Actions validation workflow.
+- Add a read-only EKS validation runbook for Helm diff, Kubernetes inventory, smoke tests, Aurora evidence, IVD evidence, and TLS negotiation.
+
 ## 2.5.3 (2026-11-19)
 
 This version optimizes health check probes and extends deadlock elimination
