@@ -1,6 +1,37 @@
 # TODO
 
-Status: baseline inventory created 2026-11-26. Template integration wave completed 2026-11-27. Validation scripts and tier 1-2 work completed 2026-11-28.
+Status: baseline inventory created 2026-11-26. Template integration wave completed 2026-11-27. Validation scripts and tier 1-2 work completed 2026-11-28. Deployment documentation completed 2026-11-28.
+
+## Latest Completion: Comprehensive Operator Documentation
+
+**New unblocked work completed (2026-11-28):**
+- [x] Fix check-chart.ps1 regex escaping issue - pre-flight validation now runs successfully
+- [x] Create DEPLOYMENT-GUIDE.md - comprehensive operator guide covering:
+  - Deployment overview and modes (demo vs external)
+  - Pre-deployment checklist (EKS, database, secrets, TLS)
+  - Helm values hierarchy and customization patterns
+  - Step-by-step deployment workflow with validation
+  - Render-verify-deploy best practices
+  - Troubleshooting common issues with diagnostics
+  - Recovery and rollback procedures
+- [x] Create TROUBLESHOOTING-TIPS.md - quick reference guide with:
+  - Quick diagnosis checklist for pod startup issues
+  - Common issues by category (database, LDAP, app, storage, networking)
+  - Fast fix commands and solutions
+  - Validation and health check scripts
+  - Debug mode instructions
+  - Prevention and monitoring strategies
+- [x] Create HELM-VALUES-REFERENCE.md - complete values documentation:
+  - Reference for all configurable Helm values
+  - Organized by feature area (global, database, Liberty, directory, etc.)
+  - For each value: type, default, when to modify, examples
+  - Database configuration covering Aurora, DB2, Oracle, PostgreSQL
+  - IVIG Liberty application settings (ports, TLS, JVM heap, compression)
+  - IVD/SDS directory configuration (admin, proxy, replication)
+  - Analytics/Risk Engine options
+  - TLS/SSL certificate configuration
+  - Resource limits and sizing guidelines
+  - Complete production example
 
 ## Latest Completion: Validation Scripts and Tier 1-2 Unblocked Work
 
@@ -17,17 +48,20 @@ Status: baseline inventory created 2026-11-26. Template integration wave complet
 - validate-templates.ps1: Pre-flight validation script (20 checks, no Helm required)
 - test-render-overrides.sh: Full render test script (requires Helm 3.18+)
 - values-test-*.yaml: Test value files for all 7 products (8 files total)
+- check-chart.ps1: Comprehensive chart validation without Helm
+
+**Documentation infrastructure:**
+- docs/DEPLOYMENT-GUIDE.md: 500+ line comprehensive deployment guide
+- docs/TROUBLESHOOTING-TIPS.md: 350+ line quick reference guide
+- docs/HELM-VALUES-REFERENCE.md: 450+ line complete values reference
+- docs/CONFIGURATION-OVERRIDES.md: Product-specific configuration guide
+- Existing: LDAP-TOPOLOGY.md, RECOVERY.md, LIBERTY-CONFIGURATION.md, PRODUCT-CONFIGURATION-CATALOG.md
 
 ## Latest Completion: Template Integration Wave
 
 **All 7 product configuration sections now have active template integration:**
 
 1. **ISVDI Dispatcher** (config/adapters/isvdi_config.yaml)
-   - Consumes values.services.isvdi.config.logging (level, file size, retention)
-   - Consumes values.services.isvdi.config.tls* (protocols, auth mode, cert label)
-   - Preserves autodiscovery and FIPS behavior
-
-2. **IVD Server** (config/ldap/ldap_config.yaml)
    - Consumes values.services.isvd.config (server identity, ports, audit flags, TLS)
    - Supports audit operation selection via values
    - Preserves default admin credentials in Secrets
