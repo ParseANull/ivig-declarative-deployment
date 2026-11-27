@@ -1,12 +1,79 @@
 {
   "service": {
-    "httpsPort": {{ .Values.services.isvart.ports.https }},
+    {{- if .Values.services.isvart.config.httpPort }}
+    "httpPort": {{ .Values.services.isvart.config.httpPort }},
+    {{- else }}
     "httpPort": {{ .Values.services.isvart.ports.http }},
+    {{- end }}
+    {{- if .Values.services.isvart.config.httpsPort }}
+    "httpsPort": {{ .Values.services.isvart.config.httpsPort }},
+    {{- else }}
+    "httpsPort": {{ .Values.services.isvart.ports.https }},
+    {{- end }}
+    {{- if .Values.services.isvart.config.externalPort }}
+    "externalPort": {{ .Values.services.isvart.config.externalPort }},
+    {{- end }}
+    {{- if .Values.services.isvart.config.handle409 }}
+    "HANDLE_409": {{ .Values.services.isvart.config.handle409 | lower }},
+    {{- else }}
     "HANDLE_409": {{ .Values.services.isvart.handle409 }},
+    {{- end }}
+    {{- if .Values.services.isvart.config.connectionTimeout }}
+    "connectionTimeout": {{ .Values.services.isvart.config.connectionTimeout }},
+    {{- end }}
+    {{- if .Values.services.isvart.config.readTimeout }}
+    "readTimeout": {{ .Values.services.isvart.config.readTimeout }},
+    {{- end }}
+    {{- if .Values.services.isvart.config.maxConnections }}
+    "maxConnections": {{ .Values.services.isvart.config.maxConnections }},
+    {{- end }}
     "sslConfig": {
+      {{- if .Values.services.isvart.config.tlsEnabled }}
+      "enabled": {{ .Values.services.isvart.config.tlsEnabled | lower }},
+      {{- else }}
       "enabled": true,
+      {{- end }}
       "key": "../config/isvart.key",
       "cert": "../config/isvart.crt"
+      {{- if .Values.services.isvart.config.tlsProtocols }}
+      ,
+      "protocols": {{ .Values.services.isvart.config.tlsProtocols | toJson }}
+      {{- end }}
+      {{- if .Values.services.isvart.config.tlsCertLabel }}
+      ,
+      "certLabel": "{{ .Values.services.isvart.config.tlsCertLabel }}"
+      {{- end }}
+      {{- if .Values.services.isvart.config.tlsFips }}
+      ,
+      "fips": {{ .Values.services.isvart.config.tlsFips | lower }}
+      {{- end }}
     }
+    {{- if .Values.services.isvart.config.logging }}
+    ,
+    "logging": {
+      {{- if .Values.services.isvart.config.logging.level }}
+      "level": "{{ .Values.services.isvart.config.logging.level }}",
+      {{- end }}
+      {{- if .Values.services.isvart.config.logging.maxFileSize }}
+      "maxFileSize": {{ .Values.services.isvart.config.logging.maxFileSize }},
+      {{- end }}
+      {{- if .Values.services.isvart.config.logging.maxFiles }}
+      "maxFiles": {{ .Values.services.isvart.config.logging.maxFiles }}
+      {{- end }}
+    }
+    {{- end }}
+    {{- if .Values.services.isvart.config.auditEnabled }}
+    ,
+    "audit": {
+      "enabled": {{ .Values.services.isvart.config.auditEnabled | lower }}
+    }
+    {{- end }}
+    {{- if .Values.services.isvart.config.metricsEnabled }}
+    ,
+    "metrics": {
+      "enabled": {{ .Values.services.isvart.config.metricsEnabled | lower }}
+    }
+    {{- end }}
   }
 }
+

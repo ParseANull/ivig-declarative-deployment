@@ -1,0 +1,32 @@
+# Test values for ISVART configuration overrides
+# This file demonstrates how to uncomment and override ISVART configuration options
+
+services:
+  isvart:
+    config:
+      # Test HTTP/HTTPS port configuration
+      httpPort: 8081
+      httpsPort: 9472
+      externalPort: 30556
+      
+      # Test timeout and connection settings
+      connectionTimeout: 45000
+      readTimeout: 90000
+      maxConnections: 300
+      
+      # Test TLS configuration
+      tlsEnabled: true
+      tlsProtocols:
+        - "TLSv1.3"
+      tlsCertLabel: test-isvart-cert
+      tlsFips: false
+      
+      # Test logging
+      logging:
+        level: DEBUG
+        maxFileSize: 50
+        maxFiles: 15
+      
+      # Test audit and metrics
+      auditEnabled: true
+      metricsEnabled: true

@@ -1,0 +1,24 @@
+# Test values for IVD Proxy configuration overrides
+# This file demonstrates how to uncomment and override IVD Proxy configuration options
+
+services:
+  isvdproxy:
+    config:
+      # Test proxy identity
+      proxyId: isvd-proxy-primary
+      
+      # Test LDAP port configuration
+      ldapPort: 1389
+      
+      # Test routing and consistency
+      highConsistency: false
+      numPartitions: 2
+      
+      # Test TLS configuration
+      tlsProtocols:
+        - "TLS13"
+      tlsAuthMode: ServerClientAuth
+      tlsCertLabel: test-proxy-cert
+      
+      # Test audit logging
+      auditEnabled: true
