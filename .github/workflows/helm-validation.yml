@@ -1,3 +1,5 @@
+# We run the same chart checks on contributions and the maintained branches so
+# template comments can never hide a rendering or resource-gating regression.
 name: Helm chart validation
 
 on:

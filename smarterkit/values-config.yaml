@@ -1,13 +1,25 @@
+# We collect product configuration separately from chart mechanics, then merge
+# environment-specific overrides at render time.
+# Example: helm template -f values.yaml -f values-config.yaml -f values-prod.yaml .
+# The product configuration catalog distinguishes installer YAML from native
+# Liberty XML and records settings that still lack an environment values path.
+
 general:
   install:
-    # EXTRA: override directory to read certificates from, default: config/certs
+    # We read certificates from this directory unless an external secret
+    # provider supplies them.
     #certDir:
+    # We keep tablespace creation for the chart's local demo database; verify
+    # the product's supported behavior before enabling it with external Aurora.
     createTablespace: true
+    # We retain optional local data-tier components for demos; production
+    # environments should use their separately managed database and directory.
     deployIsvdi: true
     deployDb: true
     deployLdap: true
     deployIsvart: false
-    # EXTRA: external secrets toggled selectively, see documentation for details
+    # We select each externalized Secret independently so existing consumers
+    # keep the expected Secret names and keys.
     externalSecret:
       extcreds: false
       isvartcerts: false
@@ -32,8 +44,9 @@ general:
     riskKey:
 db:
   user: postgres
-  # DO NOT STORE sensitive data here! See documentation for secure alternatives!
+  # We keep sensitive values out of this file; use the documented Secret path.
   # password:
+  # We accept DB2, ORACLE, POSTGRES, or POSTGRESQL case-insensitively; blank defaults to PostgreSQL.
   dbtype:
   # External production database settings:
   # Set general.install.deployDb to false for Amazon Aurora and other external
@@ -44,10 +57,11 @@ db:
   ip:
   port:
   name: ivig
-  # EXTRA: optional advanced database configuration via explicit JDBC URL
+  # We override the generated JDBC URL only when the endpoint needs a
+  # connection string the standard fields cannot express.
   #forcedJdbcUrl:
   admin: postgres
-  # DO NOT STORE sensitive data here! See documentation for secure alternatives!
+  # We keep the administrator password in a Secret, not chart configuration.
   # adminPwd:
   isOracleServiceName: true
   security.protocol: ssl
@@ -55,7 +69,7 @@ db:
   tablespace.location.indexes: /var/lib/postgresql/data/isvgimindexes
 ldap:
   security.principal: cn=root
-  # DO NOT STORE sensitive data here! See documentation for secure alternatives!
+  # We inject LDAP credentials from a Secret during application initialization.
   # security.credentials:
   defaulttenant.id: demo
   organization.name: Demo
@@ -72,16 +86,17 @@ mail:
   smtp.starttls.enable: false
   smtp.auth: true
   smtp.auth.user: ivig
-  # DO NOT STORE sensitive data here! See documentation for secure alternatives!
+  # We leave the SMTP password to the secret injection path.
   # smtp.auth.password:
 office365:
   monitoring.enabled: false
   user.id:
   tenant.id:
   client.id:
-  client.secret:
+  # Pass OFFICE365_CLIENT_SECRET through secrets.yaml; the chart injects it from extcreds.
   scan.interval.minutes:
-  # EXTRA: override Graph API settings - defaults used if left empty
+  # We override Graph API endpoints only when the environment requires
+  # alternatives to the product defaults.
   graph.token.endpoint:
   graph.messages.endpoint:
   graph.user.agent:
@@ -94,9 +109,9 @@ externalRegistry:
   registryPort:
   baseDN:
   bindDN:
-  # DO NOT STORE sensitive data here! See documentation for secure alternatives!
+  # We inject external-registry credentials from a Secret at runtime.
   # bindPassword:
-  # DO NOT STORE sensitive data here! See documentation for secure alternatives!
+  # We keep the IVIG system password out of repository values as well.
   # isimsystemPassword:
   filterProperties:
     groupFilter:
@@ -105,6 +120,7 @@ externalRegistry:
     userFilter:
     userIdMap:
   attributeConfiguration:
+  # Example: uncomment and replace these entries to map registry attributes.
   # attributes:
   # - defaultValue: default0
   #   entityType: entityType0
@@ -126,11 +142,11 @@ server:
     - name: userName
       value: null
     - name: password
-      # LEAVE IT SET TO null to use more secure alternatives!
+      # We leave this null so the metrics password comes from a Secret.
       value: null
   flags:
     disableTLSv12: false
-    # DO NOT USE `enableFIPS` here. Use `fips` in `values.yaml`!
+    # We set FIPS once in values.yaml so component configuration stays aligned.
     # enableFIPS: false
     secureSessionCookies: true
     globalHSTS: true
@@ -139,7 +155,7 @@ server:
   truststore:
   - '@isvgimRootCA.crt'
   keystore: null
-# EXTRA: optional vault integration (find details in documentation)
+# We enable Vault-backed secrets only after the external provider is configured.
 #vault:
 #  secretStore:
 #  refreshInterval:
@@ -147,7 +163,8 @@ server:
 #  namespace:
 #  caProvider:
 
-# EXTRA: dynamic metadata injection (find details in documentation)
+# We attach selected metadata when integrations need to identify or observe
+# rendered pods and services.
 #extra:
 #  annotations:
 #    pod:

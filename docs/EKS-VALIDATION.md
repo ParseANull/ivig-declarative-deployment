@@ -12,6 +12,40 @@ delete workloads, or make AWS changes.
 - The environment has a compatible database and directory topology.
 - Destructive database or LDAP operations are not authorized by this runbook.
 
+## Local chart preflight (2026-11-26)
+
+We validated the demo and external-data-tier renders with Helm 4.3.2; both
+passed. No `kubectl` context is configured in the current workspace, so we did
+not query a cluster. The following are chart-source observations, not live
+cluster findings:
+
+- Pod hardening is incomplete in the chart. Several workloads set only
+  `fsGroup`; the chart does not set `runAsNonRoot`, seccomp profiles, dropped
+  capabilities, `allowPrivilegeEscalation`, or `readOnlyRootFilesystem`.
+  IVD and local PostgreSQL set `runAsUser` when `isOpenShift` is false; ISVDI
+  and ISVART set `fsGroup: 0`. Verify image-specific identity and writable-path
+  requirements before changing these defaults.
+- The Hazelcast Role is namespaced and read-only for endpoints, Pods, and
+  Services. The IVD Role grants `get`, `list`, and `watch` on every Secret in
+  the namespace; verify whether the image needs that API access and narrow it
+  if possible. The optional Vault flow binds its ServiceAccount to the
+  cluster-scoped `system:auth-delegator` role.
+- The chart contains no NetworkPolicy resources. IVIG and optional ISVART use
+  NodePort Services, so permitted client sources and east-west traffic must be
+  confirmed against the EKS security groups, CNI, and ingress design.
+- Image pulls use the `regcred` Secret, generated from chart values unless the
+  ExternalSecret path is enabled. `regcred.yaml` contains placeholders only.
+  The local certificate scripts create an ECDSA CA and component certificates;
+  the CA and leaf validity periods are 10 and 5 years respectively. Certificate
+  renewal is an explicit script operation, and application reload behavior
+  still requires runtime verification. Generated private material is excluded
+  by `.gitignore` and no certificate keys are tracked.
+
+We keep the security review open until an operator selects an approved cluster
+context and captures the live inventory, NetworkPolicy and Service boundaries,
+Pod security settings, registry Secret source, and certificate rotation/reload
+behavior described below.
+
 ## Chart validation
 
 Run the repository chart assertions:
@@ -77,7 +111,14 @@ authorizes that lifecycle operation.
 Record compatibility evidence without reading or changing data:
 
 - database/Aurora engine and PostgreSQL compatibility;
-- JDBC endpoint and TLS configuration;
+- confirm the selected Aurora PostgreSQL version supports TLS 1.3 and is
+  compatible with the supported IVIG/JDBC combination;
+- capture the effective JDBC URL and `database.db.security.protocol` value;
+  verify TLS and certificate validation are enforced and cannot fall back to
+  plaintext;
+- the current PostgreSQL URL template does not add an explicit `sslmode`;
+  verify the pinned IVIG/JDBC driver's behavior for `database.db.security.protocol=ssl`
+  or use a product-supported explicit URL only after compatibility is confirmed;
 - database service endpoint connectivity;
 - application logs for JDBC/TLS failures;
 - IBM initialization/upgrade version selection;
@@ -120,6 +161,19 @@ openssl s_client -connect aurora.example.com:5432 -tls1_3
 Replace hostnames and ports with environment values. If a connection fails,
 record the negotiated protocol, cipher, certificate chain, and component logs.
 Do not treat TLS 1.2-or-higher configuration as proof of TLS 1.3 support.
+Repeat the check for every distinct connection, including IVIG-to-LDAP proxy,
+proxy-to-directory backend, IVIG-to-Aurora, IVIG-to-MQ, and IVIG-to-ISVDI.
+If the separate analytics store job is deployed, capture its effective
+infrastructure configuration and test its database and MQ connections too;
+the tracked sample configuration disables database SSL and does not prove
+TLS 1.3 for MQ.
+For Aurora, observe the negotiated protocol and cipher on an actual IVIG
+database session; a separate `openssl` or `psql` connection does not establish
+the JDBC driver's behavior.
+Use protocol-aware clients and application diagnostics where a generic TLS
+client cannot observe the negotiated session. Record each connection
+separately; success on an external listener does not prove the protocol used
+on its backend connections.
 
 ## Result record
 

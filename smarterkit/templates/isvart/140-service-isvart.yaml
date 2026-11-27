@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We expose the optional ISVART runtime ports to its intended clients.
 */}}
 {{- if .Values.general.install.deployIsvart }}
 apiVersion: v1

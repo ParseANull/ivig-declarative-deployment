@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We reserve persistent shared-queue-manager storage so MQ state survives pod replacement.
 */}}
 apiVersion: v1
 kind: PersistentVolumeClaim

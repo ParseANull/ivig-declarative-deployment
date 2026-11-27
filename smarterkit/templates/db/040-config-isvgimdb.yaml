@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We package local PostgreSQL configuration and its first-start script only for demo or development deployment.
 */}}
 {{- if .Values.general.install.deployDb }}
 apiVersion: v1

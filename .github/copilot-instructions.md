@@ -189,6 +189,20 @@ Do not mark a TODO complete until implementation has been validated.
 
 Do not modify real AWS/EKS resources or perform destructive database/LDAP operations without explicit authorization.
 
+## Documentation and Comments
+
+Document maintained files with a concise purpose header wherever the file
+format supports comments. Preserve copyright and license notices.
+
+Write code comments in professional first-person plural. Explain the story:
+why we enter a flow, what decision we make, and what behavior follows. Add
+inline comments at non-obvious decisions and safety boundaries, not as
+line-by-line narration. Include examples in file headers or nearby Markdown
+when they make the interface easier to use.
+
+Do not add comments to strict JSON, schemas, generated output, or binaries.
+Document those artifacts in nearby Markdown without changing their format.
+
 ## Communication
 
 Proceed autonomously when the established architecture provides a clear answer.

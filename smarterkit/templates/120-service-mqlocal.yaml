@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We expose the local MQ listener and console ports to the IVIG pod.
 */}}
 apiVersion: v1
 kind: Service

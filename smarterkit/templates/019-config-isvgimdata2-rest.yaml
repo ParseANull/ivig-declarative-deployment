@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We render REST-specific IVIG data separately so its lifecycle and ConfigMap size remain isolated.
 */}}
 apiVersion: v1
 kind: ConfigMap

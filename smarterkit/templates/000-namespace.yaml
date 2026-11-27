@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We establish the target namespace and attach chart, application, and revision metadata so deployments remain traceable.
 */}}
 apiVersion: v1
 kind: Namespace

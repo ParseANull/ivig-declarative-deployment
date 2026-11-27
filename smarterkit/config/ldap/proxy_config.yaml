@@ -1,3 +1,7 @@
+# We describe the proxy's backend groups and high-consistency routing inputs.
+# We currently package this configuration without deploying a proxy workload.
+# The catalog links the full versioned proxy schema and tracks the missing
+# environment-value and workload pass-through.
 general:
   id: isvd-proxy
   ports:

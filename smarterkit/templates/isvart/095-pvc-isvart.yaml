@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We reserve persistent storage for the optional ISVART workload using the configured access mode.
 */}}
 {{- if .Values.general.install.deployIsvart }}
 apiVersion: v1

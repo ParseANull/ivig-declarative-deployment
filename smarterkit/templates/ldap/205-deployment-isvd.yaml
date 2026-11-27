@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We run the single local IVD backend with exclusive volume ownership and its projected configuration.
 */}}
 {{- if .Values.general.install.deployLdap }}
 apiVersion: apps/v1
@@ -23,19 +25,17 @@ spec:
       annotations:
         {{- include "extra" (list . "annotations.pod.isvd-replica-1") }}
     spec:
-      # The name of the service account which has the required
-      # capabilities enabled for the isvd container.
+      # We bind IVD to the namespace-scoped identity that can read its Secret.
       serviceAccountName: isvd
 
       {{- if not .Values.isOpenShift }}
-      # User and group information for the container.
+      # We match the configured container identity unless OpenShift supplies it.
       securityContext:
         runAsUser: {{ .Values.services.isvd.user }}
         fsGroup: {{ .Values.services.isvd.group }}
       {{- end }}
 
-      # We use a volume to store the configuration for the
-      # environment.
+      # We keep projected configuration separate from persistent directory data.
       volumes:
       - name: dshm
         emptyDir:
@@ -59,22 +59,22 @@ spec:
       containers:
       - name: isvd-replica
 
-        # The fully qualified name of the image.
+        # We keep the image configurable so environments can pin supported builds.
         image: {{ .Values.images.isvd }}
         imagePullPolicy: IfNotPresent
 
-        # The port on which the container will be listening.
+        # We expose the LDAPS listener selected by the chart values.
         ports:
         - containerPort: {{ .Values.services.isvd.ports.ldaps }}
 
-        # Environment definition.
+        # We pass the mounted configuration path and namespace timezone.
         env:
         - name: YAML_CONFIG_FILE
           value: /var/isvd/config/ldap_config.yaml
         - name: TZ
           value: ":{{ .Values.timezone }}"
 
-        # The configuration volume.
+        # We mount immutable config and persistent directory data separately.
         volumeMounts:
         - name: config-volume
           mountPath: /var/isvd/config
@@ -83,10 +83,8 @@ spec:
         - name: dshm
           mountPath: /dev/shm
 
-        # The liveness, readiness and startup probes are used by
-        # Kubernetes to monitor the health of the container.  Our
-        # health is governed by the health_check.sh script which is
-        # provided by the container.
+        # We let the image health script distinguish startup from sustained
+        # liveness, so a slow initial load is not mistaken for a dead service.
         livenessProbe:
           exec:
             command:

@@ -2,11 +2,19 @@
 # Copyright IBM Corp. 2026
 # SPDX-License-Identifier: MIT
 
+# We prepare the local demo PostgreSQL filesystem and application login when
+# the PostgreSQL image initializes an empty data directory.
+# Example: PostgreSQL runs this from docker-entrypoint-initdb.d.
+# Production Aurora is external and does not run this script.
+
 set -e
 
+# We create the expected directory paths before IVIG initializes its schema.
 mkdir -p /var/lib/postgresql/data/isvgim{data,indexes}
 echo "$(date -Is) - Running init script the 1st time Primary PostgreSql pod is created...";
 if [ "$POSTGRES_USER" = "$PG_ISVGIM_USER" ]; then
+  # We avoid recreating the application account when it matches the bootstrap
+  # administrator, which is already present in the image.
   echo "User $POSTGRES_USER already exists"
 else
   psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL

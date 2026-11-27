@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We expose the shared MQ service under the stable hostname consumed by IVIG.
 */}}
 apiVersion: v1
 kind: Service

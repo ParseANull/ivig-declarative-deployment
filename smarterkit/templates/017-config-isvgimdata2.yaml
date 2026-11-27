@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We render the primary IVIG property files from templates and packaged data for the initialization flow.
 */}}
 apiVersion: v1
 kind: ConfigMap

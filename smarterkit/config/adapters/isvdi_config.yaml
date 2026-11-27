@@ -1,15 +1,43 @@
+# We configure the ISVDI dispatcher and its auxiliary programs from the chart
+# values, keeping FIPS and TLS choices consistent with the rest of the release.
+# The catalog tracks the full dispatcher schema separately from this currently
+# templated subset and marks options that lack a Helm values path.
+#
+# Full configuration reference: docs/PRODUCT-CONFIGURATION-CATALOG.md#isvdi--sdi
+# See examples below for additional supported options not currently passed through values.
+
 general:
   logging:
     root-level: "info"
+    # Accepted log levels: trace, debug, info, warn, error, fatal
+    # Examples (not active):
+    #   root-level: "debug"      # More detailed logging for diagnostics
+    #   root-level: "error"      # Only error messages
     json-logging: false
+    # Set to true to output dispatcher logs in JSON format for structured log aggregation
   ssl:
     fips: {{ .Values.fips }}
     protocols:
       - "TLS12"
       - "TLS13"
+    # Supported protocols: TLS12, TLS13 (and historically TLS10, TLS11, SSLV3 in some versions)
+    # Pinned-image protocol support remains unverified
+    # auth options (not currently exposed):
+    #   auth: "ServerAuth"              # Mutual authentication mode; also "ServerClientAuth"
+    # cert-label (not currently exposed):
+    #   cert-label: "dispatcher-cert"   # Certificate label to select from key material
   license:
     accept: {{ .Values.general.license.accepted }}
     key: {{ .Values.general.license.isvdiKey }}
+  # Additional general options (not currently exposed through values):
+  # admin:
+  #   dn: "cn=admin,dc=example,dc=com"
+  #   pwd: "admin-password"
+  # key-stash: ""  # Base64-encoded key material with optional "B64:" prefix
+  # audit settings (not currently exposed):
+  #   enabled: false
+  #   log-to-file: true
+  #   json-format: true
 
 advanced:
   - attr: api.on
@@ -24,9 +52,15 @@ advanced:
     value: "TLSv1.2,TLSv1.3"
   - attr: com.ibm.di.SSLServerProtocols
     value: "TLSv1.2,TLSv1.3"
+  # Additional advanced options (not currently exposed):
+  # - attr: com.ibm.di.jvm.memory.max
+  #   value: "-Xmx2048m"  # JVM heap configuration
+  # - attr: com.ibm.di.timeout.socket
+  #   value: "60000"      # Socket timeout in milliseconds
 
 server:
   assembly-line-file: ITIM_RMI.xml
+  # Only ITIM_RMI.xml is supported for ISVDI dispatcher assembly-line configuration
 
 init:
   aux-config-programs:
@@ -36,6 +70,8 @@ init:
     - command: /home/isvdi/adapterContainerScripts/initAdapterContainer.sh
     - command: /home/isvdi/init/call-adapter-init-scripts.sh
     - command: /home/isvdi/init/setHostname.sh
+  # Initialization order: FIPS patch (if enabled) → adapter setup → adapter-init scripts → hostname configuration
+  # Custom script autodiscovery uses /home/isvdi/adapterContainerScripts directory; additional scripts may be mounted there
 
 keyfile:
   keys:
@@ -43,3 +79,12 @@ keyfile:
       label: ivig
   trusted-certificates:
     - "@/tmp/isvgimsdi/isvgimRootCA.crt"
+  # key: file path prefixed with "@" means load the PEM-encoded certificate and private key from that path
+  # label: must match dispatcher certificate selection; also used for TLS client/server connections
+  # trusted-certificates: array of PEM files (also prefixed with "@") for validating server certificates
+  #
+  # Additional keyfile options (not currently exposed):
+  # Additional certificate entries (for multi-cert scenarios):
+  # - key: "@/path/to/additional.pem"
+  #   label: "additional-label"
+

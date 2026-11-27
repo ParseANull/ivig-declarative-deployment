@@ -5,6 +5,7 @@
 - Helm chart for IVIG 11.0.3.0.
 - Optional internal PostgreSQL and IVD deployments for demo/development.
 - Optional ISVDI, MQ, ISVART, external registry, certificates, and external secrets.
+- Analytics/Risk Engine configuration artifacts, though analytics deployment remains outside the current chart templates.
 - Pure Helm and Argo CD deployment documentation.
 - Dynamic patching for supported Fixpack and Interim Fix behavior.
 
@@ -32,6 +33,8 @@
 | Infrastructure | Separate AWS IaC | No IaC repository in this workspace | OUTSIDE/BOUNDARY | Enforce in documentation |
 | Recovery | Independent and coordinated restore | Not documented | ADD | Planned |
 | TLS | TLS 1.3 baseline | Partial TLS settings and FIPS support | VERIFY | Component-by-component validation |
+| Product configuration values | Environment-specific settings for all included products | Some configuration is passed through; many settings are fixed in packaged native files and Liberty uses image-provided XML | EXTEND/VERIFY | Catalog all native options and expose them through YAML adapters without replacing product defaults |
+| Analytics / Risk Engine | In-scope product configuration and declarative deployment | Spark properties/templates are tracked, but no analytics ConfigMap or workload is rendered | EXTEND/VERIFY | Add product/version evidence, then implement the workload and values pass-through |
 
 ## Runtime inventory - 2026-11-26
 
@@ -77,6 +80,22 @@
 - Kubernetes resources: ConfigMap, certificate Secret, PVC, Service, and configurable-replicas Deployment.
 - Lifecycle: init scripts are mounted into `/home/isvdi/init` and autodiscovered at startup.
 - Status: KEEP the modular mount and autodiscovery pattern; VERIFY external directory/database endpoints and FIPS/TLS compatibility.
+
+### Product configuration pass-through
+
+- IVIG installer `server` configuration is rendered from `.Values.server`;
+  selected Liberty settings are environment variables, but a full typed YAML
+  model for Liberty XML is absent.
+- IVD, ISVDI, ISVART, MQ, and local PostgreSQL configuration files are
+  packaged in native formats. Only selected values are interpolated; the rest
+  require editing shared files rather than environment-specific Helm values.
+- Analytics properties and Spark templates are tracked but are not rendered by
+  current chart templates.
+- Aurora endpoint values configure the IVIG client side; AWS engine and
+  parameter-group settings remain outside this repository.
+- Status: document all versioned native options and expose them through
+  product-specific YAML adapters. Preserve native output formats and test
+  each adapter against the pinned product release.
 
 ### Secrets and certificates
 

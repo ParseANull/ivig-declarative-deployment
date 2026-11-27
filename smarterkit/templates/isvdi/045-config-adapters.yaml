@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We package ISVDI configuration and discovered adapter scripts as one startup input.
 */}}
 {{- if .Values.general.install.deployIsvdi }}
 apiVersion: v1

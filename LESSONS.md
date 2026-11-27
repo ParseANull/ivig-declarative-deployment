@@ -19,3 +19,14 @@
 - Helm 4.3.2 successfully rendered the chart in external data-tier mode on Windows; Helm 3.18 remains the repository minimum for CI.
 - EKS validation must be evidence-based and read-only until IVD proxy/replication and component TLS behavior are verified.
 - The chart passes Helm lint and demo/external manifest assertions locally; CI now repeats both lint and render checks.
+- We can identify an embedded product runtime from OCI image labels and build history without downloading layers; we record the image digest so the version evidence is tied to a specific registry artifact.
+- Versioned Open Liberty configuration references document standard element syntax, but they do not prove which features or JSSE defaults the pinned IBM image supports. Keep schema claims version-scoped, verify TLS negotiation on the target image, and keep keystore material out of chart defaults.
+- Liberty references distinguish endpoint child elements from server-level elements; preserve that hierarchy in both typed YAML and generated XML instead of treating every referenced option as a top-level node.
+- A field-by-field inventory of a chart's native YAML is not the product's full schema. Record current values and wiring separately from vendor defaults, accepted values, and pinned-image compatibility.
+- `values-config.yaml` can feed both installer YAML and separately templated runtime property files; trace the templates and init-container injection before describing a setting as pass-through or Secret-backed.
+- Audit each credential path independently: the existing Secret flow protects IVIG database, LDAP, SMTP, and external-registry credentials, while the current Office 365 client secret is rendered directly into ConfigMap data.
+- An extracted vendor schema can establish field paths, types, defaults, enums, and requiredness for its documented release, but it does not prove compatibility with a later pinned image or that the chart supplies valid required values.
+- Product-supported environment/file/Secret value prefixes are not automatically Helm pass-through. Keep the product schema contract distinct from the deployment chart's actual interpolation and Secret workflows.
+- Full option horizons can stay visible in native syntax without changing runtime behavior by keeping every non-empty example line commented and outside chart packaging; label vendor defaults as references rather than project recommendations.
+- Treat OAuth client secrets like other IVIG credentials: keep them out of templated ConfigMaps, inject them from `extcreds`, and use the existing initialization encryption path before writing runtime properties.
+- For database wrappers, normalize documented type names and reject unknown non-empty values instead of producing a valid-looking configuration for the wrong engine; a rendered `ssl` property is not evidence of negotiated TLS or certificate validation.

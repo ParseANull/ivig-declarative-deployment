@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We run ISVART with replicas and rollout strategy aligned to its persistent storage mode.
 */}}
 {{- if .Values.general.install.deployIsvart }}
 apiVersion: apps/v1

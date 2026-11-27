@@ -1,3 +1,5 @@
+# We show one Argo CD application that consumes this Helm chart and layers
+# common values with environment overrides; this is an example, not a dependency.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

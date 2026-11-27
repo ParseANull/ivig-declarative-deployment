@@ -1,0 +1,394 @@
+# Reference-only skeletons from the extracted IBM Verify Directory 11.0.0 schemas.
+# Every non-empty line is commented out; this file is outside the Helm chart and is never loaded at runtime.
+# IBM defaults and examples are references, not project recommendations. Placeholders are not production-ready.
+# The chart pins images at 11.0.0.1; compatibility with these 11.0.0 schemas remains VERIFY.
+# No product descriptions or example credentials are copied here; use the local source pages for full details.
+
+# Verify Directory Server
+# Source: ../../ibm_references/verify-directory-server/verify-directory-server.html
+# Uncomment only a selected, verified option in the matching product configuration.
+
+# advanced: # type=array of object; optional; IBM default=not specified
+#   -
+#     attr: # type=array of object; required; IBM default=not specified
+#       -
+#         name: "REPLACE_ME" # type=string; required; IBM default=not specified
+#         operation: "replace" # type=enum (of string); optional; IBM default="replace"; allowed values listed below
+#         # Allowed values: replace, add, delete
+#         values: # type=array of string; required; IBM default=not specified
+#           - "REPLACE_ME"
+#     dn: "REPLACE_ME" # type=string; required; IBM default=not specified
+# debug: # type=object; optional; IBM default=not specified
+#   startup: false # type=boolean; optional; IBM default=false
+#   runtime: 0 # type=number; optional; IBM default=0
+# general: # type=object; required; IBM default=not specified
+#   admin: # type=object; required; IBM default=not specified
+#     dn: "cn=root" # type=string; optional; IBM default="cn=root"
+#     pwd: "$REPLACE_WITH_SECRET" # type=string; required; IBM default=not specified
+#     users: # type=array of object; optional; IBM default=not specified
+#       -
+#         cn: "REPLACE_ME" # type=string; required; IBM default=not specified
+#         pwd: "$REPLACE_WITH_SECRET" # type=string; required; IBM default=not specified
+#         role: "NoAdmin" # type=enum (of string); required; IBM default=not specified; allowed values listed below
+#         # Allowed values: AuditAdmin, DirDataAdmin, NoAdmin, PasswordAdmin, ReplicationAdmin, SchemaAdmin,
+#         #     ServerConfigGroupMember
+#   audit: # type=object; optional; IBM default=not specified
+#     enabled: false # type=boolean; optional; IBM default=false
+#     log-to-file: false # type=boolean; optional; IBM default=false
+#     json-format: true # type=boolean; optional; IBM default=true
+#     failure-only: true # type=boolean; optional; IBM default=true
+#     groups-control: false # type=boolean; optional; IBM default=false
+#     group-eval: false # type=boolean; optional; IBM default=false
+#     performance: false # type=boolean; optional; IBM default=false
+#     pta-bind-info: true # type=boolean; optional; IBM default=true
+#     operation: # type=object; optional; IBM default=not specified
+#       add: false # type=boolean; optional; IBM default=false
+#       bind: true # type=boolean; optional; IBM default=true
+#       compare: false # type=boolean; optional; IBM default=false
+#       delete: false # type=boolean; optional; IBM default=false
+#       extended-op: false # type=boolean; optional; IBM default=false
+#       extended-op-event: false # type=boolean; optional; IBM default=false
+#       modify: false # type=boolean; optional; IBM default=false
+#       modify-dn: false # type=boolean; optional; IBM default=false
+#       search: false # type=boolean; optional; IBM default=false
+#       unbind: true # type=boolean; optional; IBM default=true
+#   id: "REPLACE_ME" # type=string; optional; IBM default=not specified
+#   json-logging: true # type=boolean; optional; IBM default=true
+#   key-stash: "$REPLACE_WITH_SECRET" # type=string; optional; IBM default=not specified
+#   license: # type=object; required; IBM default=not specified
+#     key: "$REPLACE_WITH_SECRET" # type=string; required; IBM default=not specified
+#     accept: "limited" # type=enum (of string); required; IBM default=not specified; allowed values listed below
+#     # Allowed values: limited, standard, enterprise
+#   ports: # type=object; optional; IBM default=not specified
+#     ldap: 0 # type=integer; optional; IBM default=0
+#     ldaps: 9636 # type=integer; optional; IBM default=9636
+#   pwd-encryption: "ssha512" # type=enum (of string); optional; IBM default="ssha512"; allowed values listed below
+#   # Allowed values: none, aes128, aes192, aes256, crypt, sha, ssha, md5, sha224, sha256, sha384, sha512,
+#   #     ssha224, ssha256, ssha384, ssha512, pbkdf2-sha1, pbkdf2-sha224, pbkdf2-sha256, pbkdf2-sha384,
+#   #     pbkdf2-sha512, scrypt, argon2
+#   pwd-policy: # type=object; optional; IBM default=not specified
+#     enabled: true # type=boolean; optional; IBM default=true
+#     failure-count-interval: 0 # type=number; optional; IBM default=0
+#     lockout: true # type=boolean; optional; IBM default=true
+#     lock-duration: 300 # type=number; optional; IBM default=300
+#     max-consecutive-repeated-chars: 2 # type=number; optional; IBM default=2
+#     max-failures: 10 # type=number; optional; IBM default=10
+#     max-repeated-chars: 2 # type=number; optional; IBM default=2
+#     min-alpha-chars: 2 # type=number; optional; IBM default=2
+#     min-diff-chars: 2 # type=number; optional; IBM default=2
+#     min-length: 8 # type=number; optional; IBM default=8
+#     min-other-chars: 2 # type=number; optional; IBM default=2
+#     advanced: # type=object; optional; IBM default=not specified
+#       no-spaces: false # type=boolean; optional; IBM default=not specified
+#       no-user-id: false # type=boolean; optional; IBM default=not specified
+#       login-attribute: "REPLACE_ME" # type=string; optional; IBM default=not specified
+#       min-special-chars: 0 # type=number; optional; IBM default=not specified
+#       min-numeric-chars: 0 # type=number; optional; IBM default=not specified
+#       min-lowercase-chars: 0 # type=number; optional; IBM default=not specified
+#       min-uppercase-chars: 0 # type=number; optional; IBM default=not specified
+#       max-asc-chars: 0 # type=number; optional; IBM default=not specified
+#       max-dsc-chars: 0 # type=number; optional; IBM default=not specified
+#       custom-policy-script: "REPLACE_ME" # type=string; optional; IBM default=not specified
+#   schemas: # type=array of string; optional; IBM default=not specified
+#     - "REPLACE_ME"
+#   ssl: # type=object; optional; IBM default=not specified
+#     auth: "ServerAuth" # type=enum (of string); optional; IBM default="ServerAuth"; allowed values listed below
+#     # Allowed values: ServerAuth, ServerClientAuth
+#     cert-label: "REPLACE_ME" # type=string; optional; IBM default=not specified
+#     ciphers: # type=array of enum (of string); optional; IBM default=not specified; allowed values listed below
+#     # Allowed values: AES, AES-128, AES-256, RC4-128-MD5, RC4-128-SHA, TripleDES-168, DES-56, RC4-40-MD5,
+#     #     RC2-40-MD5, TLS_RSA_WITH_RC4_128_SHA, TLS_RSA_WITH_3DES_EDE_CBC_SHA,
+#     #     TLS_RSA_WITH_AES_128_CBC_SHA, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_256_CBC_SHA,
+#     #     TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_CBC_SHA256,
+#     #     TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_ECDHE_ECDSA_WITH_RC4_128_SHA,
+#     #     TLS_ECDHE_ECDSA_WITH_3DES_EDE_CBC_SHA, TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA,
+#     #     TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA,
+#     #     TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA,
+#     #     TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384,
+#     #     TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+#     #     TLS_ECDHE_RSA_WITH_RC4_128_SHA, TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256,
+#     #     TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA1,
+#     #     TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA1, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384,
+#     #     TLS_CHACHA20_POLY1305_SHA256, TLS_AES_128_CCM_SHA256, TLS_AES_128_CCM_8_SHA256
+#       - "TLS_AES_256_GCM_SHA384"
+#     protocols: # type=array of enum (of string); optional; IBM default=not specified; allowed values listed below
+#     # Allowed values: SSLV3, TLS10, TLS11, TLS12, TLS13
+#       - "TLS13"
+#     fips: false # type=boolean; optional; IBM default=false
+#     fips-fallback: false # type=boolean; optional; IBM default=false
+# keyfile: # type=object; optional; IBM default=not specified
+#   keys: # type=array of object; optional; IBM default=not specified
+#     -
+#       key: "REPLACE_ME" # type=string; required; IBM default=not specified
+#       label: "REPLACE_ME" # type=string; required; IBM default=not specified
+#   trusted-certificates: # type=array of string; optional; IBM default=not specified
+#     - "REPLACE_ME"
+# server: # type=object; optional; IBM default=not specified
+#   suffixes: # type=array of object; required; IBM default=not specified
+#     -
+#       dn: "REPLACE_ME" # type=string; required; IBM default=not specified
+#       object-classes: # type=array of string; optional; IBM default=not specified
+#         - "REPLACE_ME"
+#       attributes: # type=array of string; optional; IBM default=not specified
+#         - "REPLACE_ME"
+#   change-log: # type=object; optional; IBM default=not specified
+#     enabled: false # type=boolean; optional; IBM default=false
+#     max-entries: 1000000 # type=number; optional; IBM default=1000000
+#     max-days: 0 # type=number; optional; IBM default=0
+#     max-hours: 0 # type=number; optional; IBM default=0
+#   replication: # type=object; optional; IBM default=not specified
+#     enable-conflict-resolution-for-groups: false # type=boolean; optional; IBM default=false
+#     restricted-access: false # type=boolean; optional; IBM default=false
+#     log-members: true # type=boolean; optional; IBM default=true
+#     max-pending-changes-displayed: 200 # type=number; optional; IBM default=200
+#     context-cache-size: 100000 # type=number; optional; IBM default=100000
+#     max-errors: 0 # type=number; optional; IBM default=0
+#     admin: # type=object; optional; IBM default=not specified
+#       dn: "cn=replcred" # type=string; optional; IBM default="cn=replcred"
+#       pwd: "$REPLACE_WITH_SECRET" # type=string; required; IBM default=not specified
+#       no-conflict-resolution: true # type=boolean; optional; IBM default=true
+#       users: # type=array of object; optional; IBM default=not specified
+#         -
+#           dn: "REPLACE_ME" # type=string; required; IBM default=not specified
+#           pwd: "$REPLACE_WITH_SECRET" # type=string; required; IBM default=not specified
+#           suffix: # type=object; required; IBM default=not specified {}
+#   pass-through-authentication: # type=array of object; optional; IBM default=not specified
+#     -
+#       url: "REPLACE_ME" # type=string; required; IBM default=not specified
+#       subtree: # type=array of string; required; IBM default=not specified
+#         - "REPLACE_ME"
+#       result-timeout: 1000 # type=number; optional; IBM default=1000
+#       migrate-pwd: false # type=boolean; optional; IBM default=false
+#       connection-pool-size: 4 # type=number; optional; IBM default=4
+#       server-type: "ActiveDirectory" # type=enum (of string); optional; IBM default="SecurityDirectoryServer"; allowed values listed below
+#       # Allowed values: ActiveDirectory, SecurityDirectoryServer
+#       attribute-mapping: # type=object; optional; IBM default=not specified
+#         search-base: "REPLACE_ME" # type=string; required; IBM default=not specified
+#         mapping: "REPLACE_ME" # type=string; required; IBM default=not specified
+#         bind-dn: "REPLACE_ME" # type=string; required; IBM default=not specified
+#         bind-pwd: "$REPLACE_WITH_SECRET" # type=string; required; IBM default=not specified
+#       linking-attribute: # type=object; optional; IBM default=not specified
+#         name: "REPLACE_ME" # type=string; required; IBM default=not specified
+#         value: "REPLACE_ME" # type=string; required; IBM default=not specified
+#   enable-last-auth-timestamp: false # type=boolean; optional; IBM default=false
+
+# Verify Directory Proxy
+# Source: ../../ibm_references/verify-directory-proxy/verify-directory-proxy.html
+# Uncomment only a selected, verified option in the matching product configuration.
+
+# advanced: # type=array of object; optional; IBM default=not specified
+#   -
+#     attr: # type=array of object; required; IBM default=not specified
+#       -
+#         name: "REPLACE_ME" # type=string; required; IBM default=not specified
+#         operation: "replace" # type=enum (of string); optional; IBM default="replace"; allowed values listed below
+#         # Allowed values: replace, add, delete
+#         values: # type=array of string; required; IBM default=not specified
+#           - "REPLACE_ME"
+#     dn: "REPLACE_ME" # type=string; required; IBM default=not specified
+# debug: # type=object; optional; IBM default=not specified
+#   startup: false # type=boolean; optional; IBM default=false
+#   runtime: 0 # type=number; optional; IBM default=0
+# general: # type=object; required; IBM default=not specified
+#   admin: # type=object; required; IBM default=not specified
+#     dn: "cn=root" # type=string; optional; IBM default="cn=root"
+#     pwd: "$REPLACE_WITH_SECRET" # type=string; required; IBM default=not specified
+#     users: # type=array of object; optional; IBM default=not specified
+#       -
+#         cn: "REPLACE_ME" # type=string; required; IBM default=not specified
+#         pwd: "$REPLACE_WITH_SECRET" # type=string; required; IBM default=not specified
+#         role: "NoAdmin" # type=enum (of string); required; IBM default=not specified; allowed values listed below
+#         # Allowed values: AuditAdmin, DirDataAdmin, NoAdmin, PasswordAdmin, ReplicationAdmin, SchemaAdmin,
+#         #     ServerConfigGroupMember
+#   audit: # type=object; optional; IBM default=not specified
+#     enabled: false # type=boolean; optional; IBM default=false
+#     log-to-file: false # type=boolean; optional; IBM default=false
+#     json-format: true # type=boolean; optional; IBM default=true
+#     failure-only: true # type=boolean; optional; IBM default=true
+#     groups-control: false # type=boolean; optional; IBM default=false
+#     group-eval: false # type=boolean; optional; IBM default=false
+#     performance: false # type=boolean; optional; IBM default=false
+#     pta-bind-info: true # type=boolean; optional; IBM default=true
+#     operation: # type=object; optional; IBM default=not specified
+#       add: false # type=boolean; optional; IBM default=false
+#       bind: true # type=boolean; optional; IBM default=true
+#       compare: false # type=boolean; optional; IBM default=false
+#       delete: false # type=boolean; optional; IBM default=false
+#       extended-op: false # type=boolean; optional; IBM default=false
+#       extended-op-event: false # type=boolean; optional; IBM default=false
+#       modify: false # type=boolean; optional; IBM default=false
+#       modify-dn: false # type=boolean; optional; IBM default=false
+#       search: false # type=boolean; optional; IBM default=false
+#       unbind: true # type=boolean; optional; IBM default=true
+#   id: "REPLACE_ME" # type=string; optional; IBM default=not specified
+#   json-logging: true # type=boolean; optional; IBM default=true
+#   key-stash: "$REPLACE_WITH_SECRET" # type=string; optional; IBM default=not specified
+#   license: # type=object; required; IBM default=not specified
+#     key: "$REPLACE_WITH_SECRET" # type=string; required; IBM default=not specified
+#     accept: "limited" # type=enum (of string); required; IBM default=not specified; allowed values listed below
+#     # Allowed values: limited, standard, enterprise
+#   ports: # type=object; optional; IBM default=not specified
+#     ldap: 0 # type=integer; optional; IBM default=0
+#     ldaps: 9636 # type=integer; optional; IBM default=9636
+#   pwd-encryption: "ssha512" # type=enum (of string); optional; IBM default="ssha512"; allowed values listed below
+#   # Allowed values: none, aes128, aes192, aes256, crypt, sha, ssha, md5, sha224, sha256, sha384, sha512,
+#   #     ssha224, ssha256, ssha384, ssha512, pbkdf2-sha1, pbkdf2-sha224, pbkdf2-sha256, pbkdf2-sha384,
+#   #     pbkdf2-sha512, scrypt, argon2
+#   pwd-policy: # type=object; optional; IBM default=not specified
+#     enabled: true # type=boolean; optional; IBM default=true
+#     failure-count-interval: 0 # type=number; optional; IBM default=0
+#     lockout: true # type=boolean; optional; IBM default=true
+#     lock-duration: 300 # type=number; optional; IBM default=300
+#     max-consecutive-repeated-chars: 2 # type=number; optional; IBM default=2
+#     max-failures: 10 # type=number; optional; IBM default=10
+#     max-repeated-chars: 2 # type=number; optional; IBM default=2
+#     min-alpha-chars: 2 # type=number; optional; IBM default=2
+#     min-diff-chars: 2 # type=number; optional; IBM default=2
+#     min-length: 8 # type=number; optional; IBM default=8
+#     min-other-chars: 2 # type=number; optional; IBM default=2
+#     advanced: # type=object; optional; IBM default=not specified
+#       no-spaces: false # type=boolean; optional; IBM default=not specified
+#       no-user-id: false # type=boolean; optional; IBM default=not specified
+#       login-attribute: "REPLACE_ME" # type=string; optional; IBM default=not specified
+#       min-special-chars: 0 # type=number; optional; IBM default=not specified
+#       min-numeric-chars: 0 # type=number; optional; IBM default=not specified
+#       min-lowercase-chars: 0 # type=number; optional; IBM default=not specified
+#       min-uppercase-chars: 0 # type=number; optional; IBM default=not specified
+#       max-asc-chars: 0 # type=number; optional; IBM default=not specified
+#       max-dsc-chars: 0 # type=number; optional; IBM default=not specified
+#       custom-policy-script: "REPLACE_ME" # type=string; optional; IBM default=not specified
+#   schemas: # type=array of string; optional; IBM default=not specified
+#     - "REPLACE_ME"
+#   ssl: # type=object; optional; IBM default=not specified
+#     auth: "ServerAuth" # type=enum (of string); optional; IBM default="ServerAuth"; allowed values listed below
+#     # Allowed values: ServerAuth, ServerClientAuth
+#     cert-label: "REPLACE_ME" # type=string; optional; IBM default=not specified
+#     ciphers: # type=array of enum (of string); optional; IBM default=not specified; allowed values listed below
+#     # Allowed values: AES, AES-128, AES-256, RC4-128-MD5, RC4-128-SHA, TripleDES-168, DES-56, RC4-40-MD5,
+#     #     RC2-40-MD5, TLS_RSA_WITH_RC4_128_SHA, TLS_RSA_WITH_3DES_EDE_CBC_SHA,
+#     #     TLS_RSA_WITH_AES_128_CBC_SHA, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_256_CBC_SHA,
+#     #     TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_CBC_SHA256,
+#     #     TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_ECDHE_ECDSA_WITH_RC4_128_SHA,
+#     #     TLS_ECDHE_ECDSA_WITH_3DES_EDE_CBC_SHA, TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA,
+#     #     TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA,
+#     #     TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA,
+#     #     TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384,
+#     #     TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+#     #     TLS_ECDHE_RSA_WITH_RC4_128_SHA, TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256,
+#     #     TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA1,
+#     #     TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA1, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384,
+#     #     TLS_CHACHA20_POLY1305_SHA256, TLS_AES_128_CCM_SHA256, TLS_AES_128_CCM_8_SHA256
+#       - "TLS_AES_256_GCM_SHA384"
+#     protocols: # type=array of enum (of string); optional; IBM default=not specified; allowed values listed below
+#     # Allowed values: SSLV3, TLS10, TLS11, TLS12, TLS13
+#       - "TLS13"
+#     fips: false # type=boolean; optional; IBM default=false
+#     fips-fallback: false # type=boolean; optional; IBM default=false
+# keyfile: # type=object; optional; IBM default=not specified
+#   keys: # type=array of object; optional; IBM default=not specified
+#     -
+#       key: "REPLACE_ME" # type=string; required; IBM default=not specified
+#       label: "REPLACE_ME" # type=string; required; IBM default=not specified
+#   trusted-certificates: # type=array of string; optional; IBM default=not specified
+#     - "REPLACE_ME"
+# proxy: # type=object; required; IBM default=not specified
+#   allow-distributed-group-evaluation: true # type=boolean; optional; IBM default=true
+#   allow-dynamic-group-evaluation: true # type=boolean; optional; IBM default=true
+#   allow-non-admin: true # type=boolean; optional; IBM default=true
+#   server-groups: # type=array of object; required; IBM default=not specified
+#     -
+#       name: "REPLACE_ME" # type=string; required; IBM default=not specified
+#       servers: # type=array of object; required; IBM default=not specified
+#         -
+#           bind-method: "Simple" # type=enum (of string); optional; IBM default="Simple"; allowed values listed below
+#           # Allowed values: Simple, Digest, Kerberos
+#           certificate-label: "REPLACE_ME" # type=string; optional; IBM default=not specified
+#           connection-pool-size: 120 # type=number; optional; IBM default=120
+#           digest: # type=object; optional; IBM default=not specified
+#             realm: "REPLACE_ME" # type=string; required; IBM default=not specified
+#             user-name: "REPLACE_ME" # type=string; required; IBM default=not specified
+#           health-check-olimit: 5 # type=number; optional; IBM default=5
+#           id: "REPLACE_ME" # type=string; required; IBM default=not specified
+#           max-pending-ops-per-client: 5 # type=number; optional; IBM default=5
+#           name: "REPLACE_ME" # type=string; required; IBM default=not specified
+#           status-interval: 3 # type=number; optional; IBM default=3
+#           target: "REPLACE_ME" # type=string; required; IBM default=not specified
+#           user: # type=object; required; IBM default=not specified
+#             dn: "REPLACE_ME" # type=string; required; IBM default=not specified
+#             password: "$REPLACE_WITH_SECRET" # type=string; required; IBM default=not specified
+#   suffixes: # type=array of object; required; IBM default=not specified
+#     -
+#       auto-fail-back: true # type=boolean; optional; IBM default=true
+#       base: "REPLACE_ME" # type=string; required; IBM default=not specified
+#       failback-based-on-queue: true # type=boolean; optional; IBM default=true
+#       failback-queue-threshold: 5 # type=number; optional; IBM default=5
+#       high-consistency: false # type=boolean; optional; IBM default=not specified
+#       name: "REPLACE_ME" # type=string; required; IBM default=not specified
+#       num-partitions: 1 # type=number; optional; IBM default=1
+#       servers: # type=array of object; required; IBM default=not specified
+#         -
+#           index: 1 # type=number; optional; IBM default=1
+#           name: "REPLACE_ME" # type=string; required; IBM default=not specified
+#           role: "primarywrite" # type=enum (of string); optional; IBM default="primarywrite"; allowed values listed below
+#           # Allowed values: primarywrite, any
+#           tier: 1 # type=number; optional; IBM default=1
+
+# Verify Directory Seed
+# Source: ../../ibm_references/verify-directory-seed/verify-directory-seed.html
+# Uncomment only a selected, verified option in the matching product configuration.
+
+# debug: # type=object; optional; IBM default=not specified
+#   startup: false # type=boolean; optional; IBM default=false
+#   runtime: 0 # type=number; optional; IBM default=0
+# general: # type=object; required; IBM default=not specified
+#   admin: # type=object; optional; IBM default=not specified
+#     dn: "cn=root" # type=string; optional; IBM default="cn=root"
+#     pwd: "$REPLACE_WITH_SECRET" # type=string; optional; IBM default=not specified
+#   key-stash: "$REPLACE_WITH_SECRET" # type=string; optional; IBM default=not specified
+#   license: # type=object; required; IBM default=not specified
+#     key: "$REPLACE_WITH_SECRET" # type=string; required; IBM default=not specified
+#     accept: "limited" # type=enum (of string); required; IBM default=not specified; allowed values listed below
+#     # Allowed values: limited, standard, enterprise
+#   json-logging: false # type=boolean; optional; IBM default=false
+#   pwd-policy: # type=object; optional; IBM default=not specified
+#     enabled: true # type=boolean; optional; IBM default=true
+#     failure-count-interval: 0 # type=number; optional; IBM default=0
+#     lockout: true # type=boolean; optional; IBM default=true
+#     lock-duration: 300 # type=number; optional; IBM default=300
+#     max-consecutive-repeated-chars: 2 # type=number; optional; IBM default=2
+#     max-failures: 10 # type=number; optional; IBM default=10
+#     max-repeated-chars: 2 # type=number; optional; IBM default=2
+#     min-alpha-chars: 2 # type=number; optional; IBM default=2
+#     min-diff-chars: 2 # type=number; optional; IBM default=2
+#     min-length: 8 # type=number; optional; IBM default=8
+#     min-other-chars: 2 # type=number; optional; IBM default=2
+#     advanced: # type=object; optional; IBM default=not specified
+#       no-spaces: false # type=boolean; optional; IBM default=not specified
+#       no-user-id: false # type=boolean; optional; IBM default=not specified
+#       login-attribute: "REPLACE_ME" # type=string; optional; IBM default=not specified
+#       min-special-chars: 0 # type=number; optional; IBM default=not specified
+#       min-numeric-chars: 0 # type=number; optional; IBM default=not specified
+#       min-lowercase-chars: 0 # type=number; optional; IBM default=not specified
+#       min-uppercase-chars: 0 # type=number; optional; IBM default=not specified
+#       max-asc-chars: 0 # type=number; optional; IBM default=not specified
+#       max-dsc-chars: 0 # type=number; optional; IBM default=not specified
+#       custom-policy-script: "REPLACE_ME" # type=string; optional; IBM default=not specified
+#   schemas: # type=array of string; optional; IBM default=not specified
+#     - "REPLACE_ME"
+# seed: # type=object; optional; IBM default=not specified
+#   migrate: # type=object; optional; IBM default=not specified
+#     suffixes: # type=array of string; optional; IBM default=not specified
+#       - "REPLACE_ME"
+#     version: "REPLACE_ME" # type=string; optional; IBM default=not specified
+#     process-acls: true # type=boolean; optional; IBM default=true
+#     skip-index: false # type=boolean; optional; IBM default=false
+#     drop-index: false # type=boolean; optional; IBM default=false
+#     strip-trailing-spaces: true # type=boolean; optional; IBM default=true
+#     add-group-members: false # type=boolean; optional; IBM default=false
+#     parse-load-cycle-size: 0 # type=number; optional; IBM default=not specified
+#     string-delimiter: "|" # type=string; optional; IBM default="|"
+#     translate-data: false # type=boolean; optional; IBM default=false
+#     verify-definitions: false # type=boolean; optional; IBM default=false
+#   replica: # type=object; optional; IBM default=not specified
+#     clean: false # type=boolean; optional; IBM default=false
+#   conf-to-yaml: false # type=boolean; optional; IBM default=false

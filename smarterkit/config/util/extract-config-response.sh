@@ -2,6 +2,11 @@
 # Copyright IBM Corp. 2026
 # SPDX-License-Identifier: MIT
 
+# We reconstruct IBM silent-installer response files from the exact property
+# files consumed by the running application.
+# Example: extract-config-response.sh --install
+# Side effect: writes /work/{ldap,db}Config.properties for IBM lifecycle tools.
+
 usage() {
   cat <<EOM
 Recreate silent installer response files for initial data tier setup or upgrade
@@ -40,17 +45,23 @@ swap_enc_cred() {
   fi
 
   PLAIN=$(/work/encryptionHelper.sh decrypt ${ENC})
-  # in property values within properties files, \, #, :, = and ! MUST be escaped
+  # We decrypt only the response-file copy, then escape properties metacharacters
+  # so the IBM installer reads the original credential value.
   PLAIN=$(echo $PLAIN | sed 's/\([\\#:=!]\)/\\\1/g')
 
-  # escaping for sed in the rare case PLAIN contains ;
+  # We escape a delimiter separately because decrypted values may contain it.
   sed -i "s;\(${PATTERN}\)=.*\$;\1=${PLAIN//;/\\;};" ${FILE}
 }
 
-if [ "x$OP" = "xupgrade" ]; then # only create minimal DB response for upgrade
+if [ "x$OP" = "xupgrade" ]; then
+  # We keep upgrade input minimal so IBM's upgrade operation cannot accidentally
+  # re-run initial directory setup.
   sed -n -e 's/^\(database\.db\.admin.*\)=\(.*\)$/dbConfigResponse.\1=\2/p' -e 's/^database\.\(tablespace.*\)=\(.*\)$/dbConfigResponse.\1=\2/p' $INPUT3 > $OUTPUT2
   swap_enc_cred adminPwd $OUTPUT2 && exit 0
-fi # else, recreate full response files for both DB and LDAP
+fi
+
+# We continue with full install response files only after the upgrade path
+# returns above.
 
 sed -n 's/^\(java\.naming\.security\.[^a].*\)=\(.*\)$/ldapConfigResponse.\1=\2/p' $INPUT1 > $OUTPUT1
 sed -n 's/^java.naming.provider.url=.*\/\/\(.*\):\(.*\)/ip=\1\nport=\2/p' $INPUT1 | sed 's/^/ldapConfigResponse.enrole.ldapserver./' >> $OUTPUT1

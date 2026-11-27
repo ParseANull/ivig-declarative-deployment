@@ -30,12 +30,11 @@ The desired state is stored in Git and based on this, declarative deployment (di
 ### Out of Scope
 - ~deployment of data tier (expected to be present as prerequisite)~(chart 2.2.1 enables optional deployment of DB and LDAP intended for non-production use)
 - ~configuration of External User Registry~(version 2.5.1 enables declarative setup of External User Registry)
-- configuration of the analytics module
 - ~issuing x509 certificates (expected to be present as prerequisite)~(version 2.2.2 ships setup scripts which automate certificate generation)
 
 ## Components and Dependencies
 
-This project delivers a Helm chart that deploys IBM Verify Identity Governance. The chart versions required to install a specific IVIG versions are listed below:
+This project delivers a Helm chart that deploys IBM Verify Identity Governance. The chart versions required to install a specific IVIG version are listed below:
 - 11.0.0.0 (as of chart 2.0.0)
 - 11.0.0.0_IF1
 - 11.0.0.0_IF2
@@ -46,6 +45,10 @@ This project delivers a Helm chart that deploys IBM Verify Identity Governance. 
 - 11.0.1.1_IF1 (as of chart 2.3.1)
 - 11.0.2.0 (as of chart 2.4.0)
 - 11.0.3.0 (as of chart 2.5.0)
+
+This fork also includes Analytics/Risk Engine configuration in scope. Its
+configuration files are present, but the current Helm chart does not render an
+analytics workload or expose its options through values.
 
 There is no intention to backport newer chart versions to support older IVIG versions. A version history including all notable changes is maintained in the [Changelog](CHANGES.md). This document covers the most recent version of the Helm chart. Older versions of documentation for older chart version can be retrieved from Git history.
 
@@ -224,6 +227,10 @@ This section points the reader to further documentation within the repository (r
 - [Complete Guide - pure Helm](docs/PURE-HELM.md)
 - [Recommended approach for a multi-stage project via Argo CD](docs/ARGO-CD.md)
 - [External Secrets and Vault Integration Guide](docs/VAULT.md)
+- [File documentation and comment style](docs/FILE-DOCUMENTATION.md)
+- [EKS validation runbook](docs/EKS-VALIDATION.md)
+- [Product configuration catalog](docs/PRODUCT-CONFIGURATION-CATALOG.md)
+- [WebSphere Liberty configuration with Helm values](docs/LIBERTY-CONFIGURATION.md)
 - [Guidelines for Contributors](CONTRIBUTING.md)
 - [Changelog](CHANGES.md)
 

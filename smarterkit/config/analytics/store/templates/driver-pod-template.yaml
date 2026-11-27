@@ -1,3 +1,5 @@
+# We mount analytics configuration and initialize trust before starting the
+# Spark driver, so its outbound connections use the selected certificates.
 apiVersion: v1
 kind: Pod
 spec:

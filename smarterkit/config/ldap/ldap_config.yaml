@@ -1,18 +1,51 @@
+# We describe the first local IVD backend and its directory suffix; the chart
+# mounts this file for the optional demo/development directory workload.
+# The current file is a subset of the native IVD schema; see the catalog for
+# versioned specification links and options not yet exposed through values.
+# Full configuration reference: docs/PRODUCT-CONFIGURATION-CATALOG.md#ivd-server-keys-present-in-the-chart
+
 general:
   id: isvd-replica-1
+  # Server identifier; must be unique across replication topology
+  # Examples (not active):
+  #   id: isvd-primary
+  #   id: isvd-replica-2
   ports:
     ldap: 0
+    # LDAP listener port; 0 disables LDAP (this is typical; use LDAPS instead)
+    # Examples (not active):
+    #   ldap: 389        # Standard LDAP port; requires root/CAP_NET_BIND_SERVICE
+    #   ldap: 1389       # Non-privileged LDAP port
     ldaps: {{ .Values.services.isvd.ports.ldaps }}
+    # LDAPS (LDAP over TLS) listener port
   license:
     accept: {{ .Values.general.license.accepted | ternary "limited" "" }}
+    # Accepts product license: "", "limited", "standard", or "enterprise"
+    # Empty string when license acceptance is false does not match the documented schema enum
     key: {{ .Values.general.license.ldapKey }}
+    # License material; never include the actual key in documentation
   admin:
     dn: "secret:isvdcred/admindn"
+    # Directory administrator DN; schema default is "cn=root"
+    # Examples (not active):
+    #   dn: "cn=directory-admin,o=company"
+    #   dn: "secret:alternate-secret/admindn"
     pwd: "secret:isvdcred/adminpwd"
+    # Administrator password; retrieved from the referenced Secret
   audit:
     enabled: {{ .Values.services.isvd.auditlog }}
+    # Enables directory operation audit logging
     log-to-file: false
+    # Routes audit logs to a file (true) or internal buffer (false)
     json-format: true
+    # Formats audit events as JSON (true) or text (false)
+    # Additional audit options (not currently exposed):
+    # failure-only: true          # Log only failed operations (schema default)
+    # pta-bind-info: true         # Include PTA bind information (schema default)
+    # group-eval: false           # Group-evaluation events
+    # groups-control: false       # Groups-control events
+    # performance: false          # Performance events
+    # Operation logging flags (note: schema defaults differ; current chart overrides them):
     group-eval: false
     failure-only: false
     groups-control: false
@@ -20,40 +53,94 @@ general:
     pta-bind-info: false
     operation:
       add: true
+      # Log add-operation events (schema default is false)
       bind: true
+      # Log bind-operation events (schema default is true)
       compare: true
+      # Log compare-operation events (schema default is false)
       delete: true
+      # Log delete-operation events (schema default is false)
       extended-op: true
+      # Log extended-operation events (schema default is false)
       extended-op-event: true
+      # Log extended-operation-event events (schema default is false)
       modify: true
+      # Log modify-operation events (schema default is false)
       modify-dn: true
+      # Log modify-DN-operation events (schema default is false)
       search: true
+      # Log search-operation events (schema default is false)
       unbind: true
+      # Log unbind-operation events (schema default is true)
   pwd-policy:
     enabled: false
+    # Enable IBM administrative password policy (schema default is true)
+    # Set to true to enforce password complexity, lifetime, and other policies
   ssl:
     fips: {{ .Values.fips }}
+    # Enables FIPS mode for cryptographic operations
     protocols:
       - "TLS12"
       - "TLS13"
+    # Supported TLS protocols; schema also lists TLS10, TLS11, SSLV3
+    # Examples (not active):
+    #   - "TLS13"              # TLS 1.3 only (most restrictive)
+    #   - "TLS12"
+    #   - "TLS11"              # Include legacy TLS 1.1 (not recommended)
+    # Pinned-image protocol support remains unverified
     auth: ServerAuth
+    # TLS authentication mode: ServerAuth or ServerClientAuth
+    # ServerAuth: server authenticates to client
+    # ServerClientAuth: mutual authentication
     cert-label: isvgim
+    # Certificate label to select from configured key material (must exist in keyfile)
   key-stash: B64:GAAAAHM1Q2lqMCtLYVppZUhOemprZi9XSGc9PThOcHIiXmA9RlB0Rji/nsd3MpTYvRzUn5joE804v57HdzKU2L0c1J+Y6BPNnceUEUr3I0I4v57HdzKU2L0c1J+Y6BPNnceUEUr3I0I/+VsYL0fIEQ==
+  # Base64-encoded key stash (may be prefixed with "B64:"); never disclose the actual material
 
 server:
   replication:
     admin:
       pwd: "secret:isvdcred/adminpwd"
+      # Replication administrator password; retrieved from the referenced Secret
+      # Examples (not active):
+      #   pwd: "replication-admin-password"  # Only for test/demo without Secrets
+      #   pwd: "secret:alternate-secret/replpwd"
   suffixes:
     - dn: {{ .Values.services.isvd.rootSuffix }}
+      # Directory suffix distinguished name (required)
+      # Examples (not active):
+      #   dn: "dc=example,dc=com"
+      #   dn: "o=company"
       object-classes:
         - domain
+      # LDAP object classes for this suffix
+      # Examples (not active):
+      #   - "domain"
+      #   - "organization"
       attributes:
         - {{ .Values.services.isvd.rootSuffix }}
+      # Naming attributes; typically the suffix DN itself
+      # Examples (not active):
+      #   - "dc=example,dc=com"
+      #   - "o=company"
+    # Additional suffixes (not currently exposed through values):
+    # - dn: "o=secondary,dc=example,dc=com"
+    #   object-classes:
+    #     - "organization"
+    #   attributes:
+    #     - "o=secondary,dc=example,dc=com"
 
 keyfile:
   keys:
     - key: "@/var/isvd/config/isvd.pem"
+      # Private-key path prefixed with "@" means load the PEM file from that location
+      # Must contain both the private key and public certificate
       label: isvgim
+      # Label to identify this key (referenced by ssl.cert-label)
   trusted-certificates:
     - "@/var/isvd/config/isvgimRootCA.crt"
+  # Array of trusted root CA certificates (also prefixed with "@"); used for client/peer verification
+  # Examples (not active):
+  #   - "@/var/isvd/config/intermediate-ca.crt"
+  #   - "@/var/isvd/config/root-ca.crt"
+

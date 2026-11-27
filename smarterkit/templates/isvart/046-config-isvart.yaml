@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We package ISVART runtime configuration and scripts only when the optional component is enabled.
 */}}
 {{- if .Values.general.install.deployIsvart }}
 apiVersion: v1

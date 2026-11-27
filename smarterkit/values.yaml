@@ -1,4 +1,8 @@
-# structure compatible with values.yaml of starterkit unless explicitly noted
+# We keep defaults compatible with starterkit unless this fork documents an
+# intentional extension, so existing product concepts remain familiar.
+# Example: environment-specific values override this file through Helm.
+# We track native product options and current value pass-through in
+# docs/PRODUCT-CONFIGURATION-CATALOG.md; reference-only comments are not active.
 
 namespace: ivig-idm
 timezone: Europe/Budapest
@@ -22,7 +26,7 @@ images:
 
 storage:
   className: local-path
-  # NOTE: this setting only affects isvdi-pvc and isvart-pvc
+  # We apply this access mode only to the ISVDI and ISVART PVCs.
   mode: ReadWriteOnce
   volumes:
     isvart: 1Gi
@@ -37,17 +41,17 @@ storage:
 
 services:
   isvart:
-    # EXTRA: configure number of replicas the deployment will be scaled up to
+    # We scale the adapter runtime independently from other product components.
     #replicas: 1
     handle409: true
-    # REMOVED: redundant, use general.license.isvartKey in values-config.yaml
+    # We keep the license key in values-config.yaml with the other product keys.
     #isvartKey:
     ports:
       external: 30555
       http: 8001
       https: 9471
   isvdi:
-    # EXTRA: configure number of replicas the deployment will be scaled up to
+    # We scale the dispatcher workload independently from directory replication.
     #replicas: 1
     ports:
       api: 1099
@@ -60,7 +64,7 @@ services:
     probes:
       initialDelaySeconds: 20
       periodSeconds: 10
-      # EXTRA: failure threshold specifically for startupProbe, defaults to 30
+      # We allow a longer startup window without relaxing readiness checks.
       #startupFailureThreshold: 30
     rootSuffix: dc=ivig
     user: 1000
@@ -102,7 +106,7 @@ services:
       periodSeconds: 10
       successThreshold: 1
       timeoutSeconds: 10
-      # EXTRA: failure threshold specifically for startupProbe, defaults to 30
+      # We allow slow IVIG startup while the dedicated startup probe is active.
       #startupFailureThreshold: 30
   mqlocal:
     group: 1001
@@ -115,7 +119,7 @@ services:
       periodSeconds: 10
       successThreshold: 1
       timeoutSeconds: 10
-      # EXTRA: failure threshold specifically for startupProbe, defaults to 10
+      # We allow MQ to complete its startup before liveness checks begin.
       #startupFailureThreshold: 10
     qmgr: ISVGQueueMgr
     user: app
@@ -131,7 +135,7 @@ services:
       periodSeconds: 10
       successThreshold: 1
       timeoutSeconds: 10
-      # EXTRA: failure threshold specifically for startupProbe, defaults to 10
+      # We allow the shared MQ manager to complete initialization safely.
       #startupFailureThreshold: 10
     qmgr: ISVGQMgrShared
     user: app
@@ -146,4 +150,218 @@ services:
   riskengine:
     serviceAccount: ivigrisk
     user: 1001
+
+# We keep Liberty's image-provided XML as the base and plan to render typed
+# values into configDropins/overrides. This full httpEndpoint example is
+# reference-only; Helm does not consume it. We document each field and its
+# Liberty 26.0.0.6 source in docs/LIBERTY-CONFIGURATION.md.
+#liberty:
+#  server:
+#    httpEndpoint:
+#      # We choose a unique endpoint identifier; the reference lists no default.
+#      id: defaultHttpEndpoint
+#      # We enable the endpoint by default; this Boolean also allows disabling it.
+#      enabled: true
+#      # We bind localhost by default; we quote "*" to bind all interfaces safely.
+#      host: localhost
+#      # We use -1 to disable HTTP, or an integer from 0 to 65535; no default is listed.
+#      httpPort: -1
+#      # We use -1 to disable HTTPS, or an integer from 0 to 65535; no default is listed.
+#      httpsPort: 9443
+#      # We choose FAIL, IGNORE, or WARN when endpoint startup fails; default WARN.
+#      onError: WARN
+#      # We select HTTP behavior per Servlet feature; no default is listed.
+#      # With Servlet 4.0, http/1.1 disables HTTP/2; with Servlet 3.1, http/2 enables it.
+#      #protocolVersion: http/1.1
+#      # We can select a configured HTTP access-logging element; no default is listed.
+#      accessLoggingRef: ivigHttpAccessLogging
+#      # We retain the documented compression reference default.
+#      compressionRef: defaultCompression
+#      # We retain the documented headers reference default.
+#      headersRef: defaultHeaders
+#      # We retain the documented HTTP options reference default.
+#      httpOptionsRef: defaultHttpOptions
+#      # We retain the documented remote-IP reference default.
+#      remoteIpRef: defaultRemoteIp
+#      # We retain the documented SameSite reference default.
+#      samesiteRef: defaultSameSite
+#      # We can select a top-level sslOptions reference; no default is listed.
+#      #sslOptionsRef: customSslOptions
+#      # We retain the documented TCP options reference default.
+#      tcpOptionsRef: defaultTCPOptions
+#      compression:
+#        # We retain the documented default child identifier and algorithm.
+#        id: defaultCompression
+#        serverPreferredAlgorithm: none
+#        types:
+#          - "text/*"
+#      headers:
+#        # We retain the documented default child identifier.
+#        id: defaultHeaders
+#        # We add or set distinct headers only after validating product behavior.
+#        #add: "<header-name>: <value>"
+#        #remove: "<header-name>"
+#        #set: "<header-name>: <value>"
+#        #setIfMissing: "<header-name>: <value>"
+#      remoteIp:
+#        # We retain the documented default child identifier and trusted-proxy expression.
+#        id: defaultRemoteIp
+#        #proxies: "<deployment-specific trusted proxy expression>"
+#        useRemoteIpInAccessLog: false
+#      samesite:
+#        # We retain the documented default child identifier.
+#        id: defaultSameSite
+#        # We define cookie policies only after confirming application compatibility.
+#        #lax: "<cookie names or patterns>"
+#        #none: "<cookie names or patterns>"
+#        partitioned: false
+#        #strict: "<cookie names or patterns>"
+#    httpOptions:
+#      # We choose a unique options identifier.
+#      id: defaultHttpOptions
+#      # We retain the documented request-body decompression default.
+#      AutoDecompression: true
+#      # We retain the documented duplicate Set-Cookie handling value as a string.
+#      DoNotAllowDuplicateSetCookies: 'false'
+#      # We retain the documented incoming message size limit.
+#      MessageSizeLimit: -1
+#      # We retain the documented cache-header behavior for responses with cookies.
+#      NoCacheCookiesControl: true
+#      # We set this only after checking the enabled Servlet feature's default.
+#      #ThrowIOEForInboundConnections: true
+#      # We retain the documented HTTP/2 connection-level window size in octets.
+#      connectionWindowSize: 65535
+#      # We retain the documented decompression-ratio limit and tolerance.
+#      decompressionRatioLimit: 200
+#      decompressionTolerance: 3
+#      # We retain the documented no-timeout default for idle HTTP/2 connections.
+#      http2ConnectionIdleTimeout: 0
+#      ignoreWriteAfterCommit: false
+#      incomingBodyBufferSize: 32768
+#      keepAliveEnabled: true
+#      limitFieldSize: 32768
+#      limitNumHeaders: 500
+#      limitWindowUpdateFrames: false
+#      maxConcurrentStreams: 100
+#      maxFrameSize: 57344
+#      maxHeaderBlockSize: 512000
+#      maxKeepAliveRequests: -1
+#      maxResetFrames: 100
+#      maxStreamsRefused: 100
+#      persistTimeout: 30s
+#      readTimeout: 60s
+#      removeServerHeader: false
+#      resetFramesWindow: 30s
+#      settingsInitialWindowSize: 65535
+#      writeTimeout: 60s
+#    tcpOptions:
+#      # We retain the documented default options identifier.
+#      id: defaultTCPOptions
+#      acceptThread: false
+#      # We set address filters only after confirming actual inbound peer addresses.
+#      #addressExcludeList: "<comma-separated IPv4 or IPv6 patterns>"
+#      #addressIncludeList: "<comma-separated IPv4 or IPv6 patterns>"
+#      #hostNameExcludeList: "<comma-separated host patterns>"
+#      #hostNameIncludeList: "<comma-separated host patterns>"
+#      inactivityTimeout: 60s
+#      maxOpenConnections: 128000
+#      portOpenRetries: 0
+#      soLinger: -1
+#      soReuseAddr: true
+#      waitToAccept: false
+#    httpAccessLogging:
+#      # We choose a unique access-log configuration identifier.
+#      id: ivigHttpAccessLogging
+#      enabled: true
+#      filePath: ${server.output.dir}/logs/http_access.log
+#      logFormat: '%h %u %{t}W "%r" %s %b'
+#      maxFileSize: 20
+#      maxFiles: 2
+#      # We leave time-based rollover disabled unless operations require it.
+#      rolloverInterval: -1
+#      # We set rolloverStartTime only when a rollover interval is configured.
+#      #rolloverStartTime: "00:00"
+#    sslOptions:
+#      # We choose a unique options identifier; no default is listed.
+#      id: customSslOptions
+#      # We retain the documented SSL repertoire reference default.
+#      sslRef: defaultSSLConfig
+#      # We use the documented socket timeout default.
+#      sessionTimeout: 1d
+#      # We retain the documented session-cache capacity.
+#      sslSessionCacheSize: 100
+#      # We retain the documented SSL session timeout.
+#      sslSessionTimeout: 86400s
+#      # We keep handshake errors visible unless a deliberate policy says otherwise.
+#      suppressHandshakeErrors: false
+#    ssl:
+#      # We choose a unique SSL repertoire identifier.
+#      id: defaultSSLConfig
+#      # We reference a keystore containing the private key; this field is required.
+#      keyStoreRef: defaultKeyStore
+#      # We can select a separate truststore; when omitted, the keystore is reused.
+#      #trustStoreRef: customTrustStore
+#      # We enable only verified TLS protocols supported by the image's JRE.
+#      # TLS 1.3 remains subject to feature and negotiated-connection verification.
+#      sslProtocol: TLSv1.2,TLSv1.3
+#      # We keep outbound hostname verification enabled.
+#      verifyHostname: true
+#      # We require client certificates only when the connection contract needs them.
+#      clientAuthentication: false
+#      # We allow optional client certificates only when the connection contract needs them.
+#      clientAuthenticationSupported: false
+#      # We select a client key alias only when a keystore contains multiple key entries.
+#      #clientKeyAlias:
+#      # We leave cipher selection to the supported JRE defaults unless verified otherwise.
+#      #enabledCiphers:
+#      # We preserve the server's default cipher-order behavior.
+#      enforceCipherOrder: false
+#      # We select a server key alias only when a keystore contains multiple key entries.
+#      #serverKeyAlias:
+#      # We do not bypass hostname verification for any host by default.
+#      #skipHostnameVerificationForHosts:
+#      # We do not add default certificates beyond the configured truststore by default.
+#      trustDefaultCerts: false
+#    keyStore:
+#      # We use a file-based keystore in this example.
+#      fileBased: true
+#      # We retain the documented default identifier.
+#      id: defaultKeyStore
+#      # We retain Liberty's documented relative keystore location as an example.
+#      location: ${server.output.dir}/resources/security/key.p12
+#      # We bind the password from an approved secret mechanism; never add its value here.
+#      #password:
+#      pollingRate: 500ms
+#      readOnly: false
+#      type: PKCS12
+#      updateTrigger: mbean
+#      keyEntry:
+#        # We provide an identifier, private-key alias, and externally managed password.
+#        id: serverKeyEntry
+#        name: server
+#        # We bind this password from an approved secret mechanism; never add its value here.
+#        #keyPassword:
+#    trustStore:
+#      # We choose a distinct identifier for this optional truststore example.
+#      fileBased: true
+#      id: customTrustStore
+#      location: ${server.output.dir}/resources/security/key.p12
+#      # We bind the password from an approved secret mechanism; never add its value here.
+#      #password:
+#      pollingRate: 500ms
+#      readOnly: false
+#      type: PKCS12
+#      updateTrigger: mbean
+#      keyEntry:
+#        id: trustedKeyEntry
+#        name: trusted
+#        # We bind this password from an approved secret mechanism; never add its value here.
+#        #keyPassword:
+#    outboundConnection:
+#      # We use a list for top-level host/port-specific SSL mappings.
+#      - id: exampleOutboundTls
+#        host: example.internal
+#        port: 443
+#        # We select a client certificate only when the remote service requires one.
+#        #clientCertificate:
 

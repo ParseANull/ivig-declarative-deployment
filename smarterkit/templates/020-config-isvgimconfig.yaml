@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We provide the product installer configuration and derive FIPS configuration from the chart-level switch.
 */}}
 apiVersion: v1
 kind: ConfigMap

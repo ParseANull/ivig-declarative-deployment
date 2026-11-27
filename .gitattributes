@@ -1,3 +1,5 @@
+# We keep binary JARs out of text normalization and give maintained text files
+# consistent line endings across Linux, macOS, and Windows contributors.
 *.jar binary
 * text=auto eol=lf
 

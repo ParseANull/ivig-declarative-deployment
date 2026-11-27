@@ -1,3 +1,7 @@
+# We seed the base directory only through an explicitly invoked product
+# lifecycle operation; rendering this file does not initialize live LDAP data.
+# The catalog links the versioned seed schema and records that its complete
+# option set is not yet exposed as environment-specific values.
 general:
   license:
   key-stash: "B64:GAAAAHM1Q2lqMCtLYVppZUhOemprZi9XSGc9PThOcHIiXmA9RlB0Rji/nsd3MpTYvRzUn5joE804v57HdzKU2L0c1J+Y6BPNnceUEUr3I0I4v57HdzKU2L0c1J+Y6BPNnceUEUr3I0I/+VsYL0fIEQ=="

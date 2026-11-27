@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- We enable the MQ web console's security features before its user config
+     is mounted into the queue-manager container. -->
 <server>
     <featureManager>
         <feature>appSecurity-2.0</feature>

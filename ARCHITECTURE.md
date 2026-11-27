@@ -5,7 +5,7 @@ This fork adapts the upstream Helm chart for an Amazon EKS deployment of IBM Ver
 ## Deployment layers
 
 1. **Infrastructure**: AWS, EKS, Aurora PostgreSQL, IAM, networking, storage, and secrets. Infrastructure-as-Code belongs in a separate repository.
-2. **Product**: IVIG/Liberty, IVD/SDS, Directory Proxy, SDI/ISVDI, MQ, and product lifecycle behavior.
+2. **Product**: IVIG/Liberty, IVD/SDS, Directory Proxy, SDI/ISVDI, MQ, Analytics/Risk Engine, and product lifecycle behavior.
 3. **GitOps/CD**: desired state, environment promotion, synchronization, drift detection, and rollback. Argo CD is the initial implementation.
 
 ## Product components
@@ -15,8 +15,17 @@ This fork adapts the upstream Helm chart for an Amazon EKS deployment of IBM Ver
 - IVD Directory Proxy is operationally required for IVIG.
 - SDI/ISVDI provides directory integration/runtime behavior.
 - MQ is part of the upstream deployment option.
+- Analytics/Risk Engine configuration is in scope; its current Spark
+  configuration files are not yet rendered or passed through by Helm.
 - Amazon Aurora PostgreSQL is the production database target.
 - The chart's internal PostgreSQL is retained for demo/development, not production.
+
+Product-specific native configuration surfaces and their current Helm
+pass-through status are tracked in the
+[product configuration catalog](docs/PRODUCT-CONFIGURATION-CATALOG.md).
+Environment-specific YAML values are the desired input interface; adapters
+must preserve native product formats and validate against the version-matched
+product schema.
 
 ## Database boundary
 
@@ -60,16 +69,20 @@ VERIFY before implementation:
 ## Security baseline
 
 TLS 1.3 is the desired baseline, but it must be enforced only after each
-component and connection is verified.
+component and connection is verified. IBM's Verify Directory 11.0.0
+documentation lists TLS 1.3 support and supported cipher suites for server
+and client environments; that documentation does not replace negotiation
+tests against the pinned container images and each configured peer.
 
-| Connection or component | Current chart behavior | Status |
+| Connection or component | Current repository evidence | Status |
 |---|---|---|
-| IVD/SDS and proxy | Config files include TLS 1.2 and 1.3 protocols | VERIFY at runtime |
+| IVD/SDS and proxy | Config files request TLS 1.2 and 1.3; [IBM Verify Directory documentation lists TLS 1.3 support for server and client environments](https://www.ibm.com/docs/en/verify-directory/11.0.0?topic=protocols-ciphers-in-version-1100) | VERIFY the pinned container image and negotiated protocols on each listener and backend connection |
 | ISVDI | Config includes TLS 1.2 and 1.3 protocols | VERIFY at runtime |
 | MQ | MQSC channels specify TLS 1.2-or-higher | VERIFY TLS 1.3 selection |
-| IVIG database | JDBC security protocol and explicit/forced JDBC URL are configurable | VERIFY Aurora driver and endpoint support |
+| IVIG database | [`values-config.yaml`](smarterkit/values-config.yaml) sets `security.protocol: ssl`; [`enRoleDatabase.properties`](smarterkit/data-tpl/enRoleDatabase.properties) emits `database.db.security.protocol=ssl` separately, while its generated PostgreSQL JDBC URL has no explicit `sslmode` | [AWS documents Aurora PostgreSQL TLS 1.3 support for 15.3+, 14.8+, 13.11+, 12.15+, and 11.20+](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraPostgreSQL.Security.html); VERIFY the selected version is also IBM-supported and that IVIG applies TLS with certificate verification rather than allowing fallback |
 | IVIG LDAP | LDAP security protocol is configurable and truststore is generated | VERIFY proxy/backend support |
-| IVIG Liberty | HTTPS probes and certificate Secrets are used | VERIFY cipher and minimum protocol |
+| IVIG Liberty | HTTPS probes and certificate Secrets are used; these do not establish a TLS minimum | [Liberty documents `TLSv1.3` as a supported `sslProtocol` value](https://www.ibm.com/docs/en/was-liberty/base?topic=configuration-ssl), subject to the underlying JRE | VERIFY the pinned image's JRE, effective SSL configuration, ciphers, and negotiated protocol |
+| Analytics store (separate configuration) | [Spark infrastructure configuration](smarterkit/config/analytics/store/config/infrastructureConfig.properties) sets `db.sslEnabled=false` for sample DB2 endpoint values and `mq.sslEnabled=true` with `*TLS12ORHIGHER`; the job references this file through `INFRA_FILE_KEY` | VERIFY whether the analytics job is deployed and which environment overrides it; do not treat these sample values as production behavior or TLS 1.3 negotiation evidence |
 
 Existing external-secret abstractions are preferred for database, LDAP, MQ,
 certificate, registry, and OIDC credentials. AWS Secrets Manager or another

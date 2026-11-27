@@ -1,3 +1,5 @@
+# We exclude generated credentials, license overrides, outputs, and local PKI
+# so routine setup cannot accidentally add sensitive or generated files to Git.
 smarterkit/secrets.yaml
 smarterkit/lic*.yaml
 smarterkit/out*/

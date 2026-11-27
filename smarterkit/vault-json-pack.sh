@@ -2,14 +2,13 @@
 # Copyright IBM Corp. 2026
 # SPDX-License-Identifier: MIT
 
-# This script expects a list of files provided as arguments, based on which it
-# writes a flat JSON dictionary to STDOUT you can import into Vault.
-# Globs/wildcards will be resolved. Entries are created of file basename as key
-# and content as value. If there are duplicate basenames after resolving all
-# arguments, the first one takes precedence.
+# We pack named files into a flat JSON object for import into Vault.
+# Example: vault-json-pack.sh mq.* isvgimRootCA.crt | vault kv put certs/mq -
+# Input: file paths or shell-expanded globs. Output: JSON on STDOUT.
+# If basenames collide, the first file wins.
 #
-# Note: By default, there is a size limit of 1MiB for Vault secrets. This script
-# may produce larger JSON payload. Realistic usage scenarios are not affected.
+# We remember that Vault limits a secret to 1 MiB; realistic certificate
+# bundles remain below that limit, but unusually large inputs may exceed it.
 #
 # example: vault-json-pack.sh mq.* isvgim*CA.crt | vault kv put certs/mqcerts -
 
@@ -17,6 +16,8 @@ ARGS=()
 
 for FILE in "$@"; do
   if [[ -f "$FILE" ]]; then
+    # We key each entry by basename so Vault exports can be unpacked in a
+    # working directory without recreating the original directory tree.
     ARGS+=(--rawfile "${FILE##*/}" "$FILE")
   fi
 done

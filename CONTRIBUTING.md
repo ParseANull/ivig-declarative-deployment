@@ -27,6 +27,38 @@ Images referenced from **README.md** shall also be stored under `docs`.
 
 ### Source Code
 
+#### Narrative comments
+
+The [file documentation retrofit guide](docs/FILE-DOCUMENTATION.md) records
+which formats support comments and how we document strict machine-readable
+artifacts without changing their contracts.
+
+Comments should help a junior contributor follow the reason a file or flow
+exists, not repeat what the next line already says. Write comments in
+professional first-person plural ("we") and let the explanation progress from
+purpose, through the important decision, to the resulting behavior.
+
+For example:
+
+```bash
+# We read the namespace from the same values file Helm will consume.
+# This keeps generated certificate names aligned with the deployment.
+NAMESPACE="$(read_namespace)"
+```
+
+For each maintained text file, add a short header where its syntax permits one.
+The header should explain the file's purpose and, where useful, its inputs,
+outputs, side effects, and a concise usage example. Preserve existing
+copyright/license notices before adding project explanation.
+
+Add inline comments at decision points, lifecycle boundaries, security
+assumptions, or non-obvious transformations. Keep the story focused and avoid
+commenting every assignment. Use the file's native comment syntax; never add
+comments to strict JSON, schemas, generated output, or vendor binaries.
+
+When a strict machine-readable file cannot carry comments without changing its
+schema, document its purpose and ownership in nearby Markdown instead.
+
 #### General Formatting Rules
 
 **Readability is the top priority.** These guidelines exist to serve that goal,
