@@ -1,8 +1,31 @@
 # TODO
 
-Status: baseline inventory created 2026-11-26. Template integration wave completed 2026-11-27. Validation scripts and tier 1-2 work completed 2026-11-28. Deployment documentation completed 2026-11-28.
+Status: baseline inventory created 2026-11-26. Template integration wave completed 2026-11-27. Validation scripts and tier 1-2 work completed 2026-11-28. Deployment documentation completed 2026-11-28. **Feature branch started: Helm values editor (2026-11-28)**.
 
-## Latest Completion: Comprehensive Operator Documentation
+## Latest Completion: Helm Values Editor - Initial Scaffolding
+
+**Feature branch**: `feature/helm-values-editor`
+
+**New work started (2026-11-28):**
+- [x] Created helm-values-editor/ project directory
+- [x] Designed tech stack: Node.js + Express backend, Vanilla JS + CDN frontend (no build pipeline)
+- [x] Scaffolded Express server with file I/O for values-*.yaml
+- [x] Created REST API endpoints (/api/environments, /api/values/:env, /api/products, /api/validate)
+- [x] Built SPA UI with Carbon Design System + Cytoscape.js diagram
+- [x] Implemented light/dark theme toggle with localStorage persistence
+- [x] Created 5 JavaScript modules: app, diagram, editor, api, theme
+- [x] Wrote comprehensive DESIGN.md (phases, security, features)
+- [x] Wrote README.md with quick-start and troubleshooting
+- [x] Created FEATURE-BRANCH-SUMMARY.md documenting decisions and next steps
+
+**Scaffolding complete. Ready for:**
+- [ ] npm install to verify dependencies
+- [ ] Integration with smarterkit values-*.yaml files
+- [ ] Form validation from PRODUCT-CONFIGURATION-CATALOG.md
+- [ ] Testing file I/O and diagram rendering
+- [ ] User guide and API documentation (Phase 2+)
+
+## Previous Completion: Comprehensive Operator Documentation
 
 **New unblocked work completed (2026-11-28):**
 - [x] Fix check-chart.ps1 regex escaping issue - pre-flight validation now runs successfully
