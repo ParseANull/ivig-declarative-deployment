@@ -47,23 +47,6 @@ class ArchitectureDiagram {
         category: product.category,
         icon: product.icon,
       },
-      style: {
-        'background-color': product.color,
-        'label': product.name,
-        'width': '150px',
-        'height': '100px',
-        'text-valign': 'center',
-        'text-halign': 'center',
-        'font-size': '13px',
-        'font-weight': 'bold',
-        'color': '#fff',
-        'border-width': '2px',
-        'border-color': product.color,
-        'text-wrap': 'wrap',
-        'text-background-color': product.color,
-        'text-background-opacity': 1,
-        'text-background-padding': '4px',
-      },
     }));
   }
 
@@ -79,17 +62,6 @@ class ArchitectureDiagram {
             target: depId,
             label: 'depends on',
           },
-          style: {
-            'line-color': '#8F8F8F',
-            'source-arrow-color': '#8F8F8F',
-            'target-arrow-color': '#8F8F8F',
-            'source-arrow-shape': 'none',
-            'target-arrow-shape': 'triangle',
-            'width': '2px',
-            'line-style': 'solid',
-            'arrow-scale': '1.5',
-            'curve-style': 'bezier',
-          },
         });
       });
     });
@@ -98,28 +70,66 @@ class ArchitectureDiagram {
   }
 
   getStyles() {
-    return [
+    // Map product IDs to their colors
+    const productColors = {
+      ivig: '#0043CE',
+      ivd: '#8A3FFC',
+      proxy: '#8A3FFC',
+      integrator: '#FF832B',
+      postgresql: '#24A148',
+      mq: '#198038',
+      auth: '#24A148',
+    };
+
+    const styles = [
       {
         selector: 'node',
         style: {
-          'background-fit': 'cover',
+          'width': '150px',
+          'height': '100px',
+          'label': 'data(label)',
           'text-valign': 'center',
           'text-halign': 'center',
+          'font-size': '13px',
+          'font-weight': 'bold',
+          'color': '#fff',
+          'border-width': '2px',
+          'text-wrap': 'wrap',
+          'text-background-padding': '4px',
+          'text-background-opacity': 0.8,
+          'background-fit': 'cover',
+          'text-max-width': '140px',
         },
       },
+    ];
+
+    // Add specific colors for each product
+    Object.entries(productColors).forEach(([productId, color]) => {
+      styles.push({
+        selector: `node[id="${productId}"]`,
+        style: {
+          'background-color': color,
+          'border-color': color,
+          'text-background-color': color,
+        },
+      });
+    });
+
+    // Selected and hover states
+    styles.push(
       {
         selector: 'node:selected',
         style: {
           'border-width': '4px',
           'border-color': '#FFD700',
-          'box-shadow': '0 0 0 3px rgba(255, 215, 0, 0.3)',
         },
       },
       {
-        selector: 'node:hover',
+        selector: 'node:active',
         style: {
-          'border-width': '3px',
-          'cursor': 'pointer',
+          'overlay-padding': '10px',
+          'overlay-opacity': 0.2,
+          'overlay-color': '#0043CE',
         },
       },
       {
@@ -133,14 +143,16 @@ class ArchitectureDiagram {
         },
       },
       {
-        selector: 'edge:hover',
+        selector: 'edge:selected',
         style: {
           'line-color': '#0043CE',
           'target-arrow-color': '#0043CE',
           'width': '3px',
         },
-      },
-    ];
+      }
+    );
+
+    return styles;
   }
 
   getLayout() {
