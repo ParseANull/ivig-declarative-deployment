@@ -1,0 +1,133 @@
+<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#999"/>
+    </marker>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="1600" height="900" fill="#ffffff"/>
+  
+  <!-- Diagram Section (Left) -->
+  <g id="diagram-section">
+    <rect x="0" y="0" width="1050" height="900" fill="#f4f4f4" stroke="#e0e0e0" stroke-width="2"/>
+    <text x="50" y="40" font-size="18" font-weight="bold" fill="#161616">Architecture Diagram</text>
+    
+    <!-- Product nodes -->
+    <circle cx="250" cy="200" r="40" fill="#0043CE" stroke="#003399" stroke-width="2"/>
+    <text x="250" y="210" font-size="12" text-anchor="middle" fill="white" font-weight="bold">IVIG</text>
+    
+    <circle cx="400" cy="200" r="40" fill="#0043CE" stroke="#003399" stroke-width="2"/>
+    <text x="400" y="210" font-size="12" text-anchor="middle" fill="white" font-weight="bold">IVD</text>
+    
+    <circle cx="550" cy="200" r="40" fill="#0043CE" stroke="#003399" stroke-width="2"/>
+    <text x="550" y="210" font-size="12" text-anchor="middle" fill="white" font-weight="bold">Proxy</text>
+    
+    <circle cx="700" cy="200" r="40" fill="#0043CE" stroke="#003399" stroke-width="2"/>
+    <text x="700" y="210" font-size="12" text-anchor="middle" fill="white" font-weight="bold">SDI</text>
+    
+    <circle cx="850" cy="200" r="40" fill="#0043CE" stroke="#003399" stroke-width="2"/>
+    <text x="850" y="210" font-size="12" text-anchor="middle" fill="white" font-weight="bold">DB</text>
+    
+    <!-- Connection lines -->
+    <line x1="290" y1="200" x2="360" y2="200" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <line x1="440" y1="200" x2="510" y2="200" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <line x1="590" y1="200" x2="660" y2="200" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <line x1="740" y1="200" x2="810" y2="200" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+  </g>
+  
+  <!-- Panel Section (Right) -->
+  <g id="editor-panel">
+    <rect x="1050" y="0" width="550" height="900" fill="#ffffff" stroke="#d0d0d0" stroke-width="2"/>
+    
+    <!-- Panel Header -->
+    <rect x="1050" y="0" width="550" height="60" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="1"/>
+    <text x="1070" y="35" font-size="16" font-weight="bold" fill="#161616">IVIG / WebSphere Liberty</text>
+    
+    <!-- Pin button -->
+    <circle cx="1550" cy="30" r="12" fill="none" stroke="#525252" stroke-width="2"/>
+    <text x="1545" y="37" font-size="20" text-anchor="middle" fill="#525252">📌</text>
+    
+    <!-- Close button -->
+    <circle cx="1580" cy="30" r="12" fill="none" stroke="#525252" stroke-width="2"/>
+    <text x="1575" y="37" font-size="16" text-anchor="middle" fill="#525252">✕</text>
+    
+    <!-- Profile Selector -->
+    <text x="1070" y="90" font-size="13" font-weight="bold" fill="#161616">🎚️ DEPLOYMENT PROFILE</text>
+    
+    <!-- Minimal button (selected) -->
+    <rect x="1070" y="100" width="210" height="40" rx="4" fill="#0043CE"/>
+    <circle cx="1085" cy="120" r="6" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+    <text x="1105" y="128" font-size="12" fill="white" font-weight="bold">Minimal - Basic setup</text>
+    
+    <!-- HA button -->
+    <rect x="1300" y="100" width="210" height="40" rx="4" fill="#f4f4f4" stroke="#c0c0c0" stroke-width="1"/>
+    <circle cx="1315" cy="120" r="6" fill="white" stroke="#c0c0c0" stroke-width="1"/>
+    <text x="1335" y="128" font-size="12" fill="#525252">HA - Multi-region</text>
+    
+    <!-- Completeness Indicator -->
+    <text x="1070" y="165" font-size="13" font-weight="bold" fill="#161616">Progress</text>
+    <rect x="1070" y="175" width="440" height="12" rx="2" fill="#e8e8e8" stroke="#c0c0c0" stroke-width="1"/>
+    <rect x="1070" y="175" width="220" height="12" rx="2" fill="#24A148"/>
+    <text x="1070" y="200" font-size="11" fill="#24A148" font-weight="bold">✓ 50% Complete</text>
+    
+    <!-- Configuration Section -->
+    <text x="1070" y="240" font-size="13" font-weight="bold" fill="#161616">⚙️ CONFIGURATION</text>
+    
+    <!-- Form Field -->
+    <text x="1070" y="265" font-size="12" fill="#161616">Replicas: <tspan fill="#DA1E28">*</tspan></text>
+    <rect x="1070" y="275" width="430" height="32" rx="2" fill="white" stroke="#0043CE" stroke-width="2"/>
+    <line x1="1070" y1="275" x2="1070" y2="307" stroke="#0043CE" stroke-width="3"/>
+    <text x="1080" y="300" font-size="12" fill="#525252">2</text>
+    
+    <!-- Endpoints Section -->
+    <text x="1070" y="345" font-size="13" font-weight="bold" fill="#161616">🔗 APPLICABLE ENDPOINTS</text>
+    
+    <!-- Active Swimlane -->
+    <rect x="1070" y="355" width="430" height="80" rx="4" fill="#E6F2FF" stroke="#0043CE" stroke-width="2"/>
+    <line x1="1072" y1="355" x2="1072" y2="435" stroke="#0043CE" stroke-width="3"/>
+    <text x="1090" y="375" font-size="12" fill="#0043CE" font-weight="bold">✅ IVIG / Liberty (active)</text>
+    
+    <!-- Endpoint badges -->
+    <rect x="1090" y="390" width="60" height="20" rx="2" fill="#0043CE"/>
+    <text x="1120" y="405" font-size="10" text-anchor="middle" fill="white" font-weight="bold">GET</text>
+    
+    <rect x="1160" y="390" width="140" height="20" rx="2" fill="white" stroke="#999" stroke-width="1"/>
+    <text x="1230" y="405" font-size="10" text-anchor="middle" fill="#161616">/config</text>
+    
+    <rect x="1090" y="415" width="60" height="20" rx="2" fill="#24A148"/>
+    <text x="1120" y="430" font-size="10" text-anchor="middle" fill="white" font-weight="bold">POST</text>
+    
+    <rect x="1160" y="415" width="140" height="20" rx="2" fill="white" stroke="#999" stroke-width="1"/>
+    <text x="1230" y="430" font-size="10" text-anchor="middle" fill="#161616">/deploy</text>
+    
+    <!-- Inactive Swimlane -->
+    <rect x="1070" y="445" width="430" height="80" rx="4" fill="#E8E8E8" stroke="#A8A8A8" stroke-width="1" opacity="0.6"/>
+    <line x1="1072" y1="445" x2="1072" y2="525" stroke="#A8A8A8" stroke-width="3"/>
+    <text x="1090" y="465" font-size="12" fill="#A8A8A8" font-weight="bold">⊘ IBM Verify Directory</text>
+    
+    <rect x="1090" y="480" width="60" height="20" rx="2" fill="#A8A8A8"/>
+    <text x="1120" y="495" font-size="10" text-anchor="middle" fill="white" font-weight="bold">GET</text>
+    
+    <rect x="1160" y="480" width="140" height="20" rx="2" fill="white" stroke="#999" stroke-width="1"/>
+    <text x="1230" y="495" font-size="10" text-anchor="middle" fill="#161616">/topology</text>
+    
+    <!-- YAML Preview -->
+    <text x="1070" y="570" font-size="13" font-weight="bold" fill="#161616">📄 YAML PREVIEW</text>
+    <rect x="1070" y="580" width="430" height="140" rx="2" fill="#f4f4f4" stroke="#c0c0c0" stroke-width="1"/>
+    <text x="1080" y="600" font-size="10" fill="#161616" font-family="monospace">ivig:</text>
+    <text x="1090" y="618" font-size="10" fill="#161616" font-family="monospace">  replicas: 2</text>
+    <text x="1090" y="636" font-size="10" fill="#161616" font-family="monospace">  resources:</text>
+    <text x="1100" y="654" font-size="10" fill="#161616" font-family="monospace">    cpu: 1000m</text>
+    <text x="1100" y="672" font-size="10" fill="#161616" font-family="monospace">    memory: 1Gi</text>
+    <text x="1090" y="690" font-size="10" fill="#161616" font-family="monospace">  tls: enabled</text>
+    <text x="1090" y="708" font-size="10" fill="#161616" font-family="monospace">  affinity: strict</text>
+    
+    <!-- Action Buttons -->
+    <rect x="1070" y="790" width="200" height="40" rx="4" fill="white" stroke="#c0c0c0" stroke-width="1"/>
+    <text x="1170" y="820" font-size="12" text-anchor="middle" fill="#161616" font-weight="bold">Cancel</text>
+    
+    <rect x="1300" y="790" width="200" height="40" rx="4" fill="#0043CE"/>
+    <text x="1400" y="820" font-size="12" text-anchor="middle" fill="white" font-weight="bold">Save Changes</text>
+  </g>
+</svg>
