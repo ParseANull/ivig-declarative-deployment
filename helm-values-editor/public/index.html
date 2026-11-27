@@ -74,30 +74,64 @@
       </div>
     </main>
 
-    <!-- Editor Modal -->
-    <div id="editor-modal" class="editor-modal" style="display: none;">
-      <div class="editor-modal-overlay" onclick="closeEditorModal()"></div>
-      <div class="editor-modal-content">
-        <div class="editor-modal-header">
+    <!-- Editor Side Panel -->
+    <div id="editor-panel" class="editor-panel" style="display: none;">
+      <div class="editor-panel-header">
+        <div class="editor-panel-title-section">
           <h2 id="editor-title" class="editor-title">Edit Product Configuration</h2>
-          <button class="bx--btn bx--btn--ghost" onclick="closeEditorModal()" aria-label="Close">✕</button>
         </div>
-        
-        <div class="editor-modal-body">
-          <!-- Form will be dynamically populated -->
-          <div id="editor-form-container"></div>
-          
-          <!-- YAML Preview -->
-          <div class="yaml-preview-section">
-            <h3>YAML Preview</h3>
-            <pre id="yaml-preview" class="yaml-preview">Loading...</pre>
+        <div class="editor-panel-controls">
+          <button id="panel-pin-btn" class="bx--btn bx--btn--ghost panel-btn" title="Pin panel" aria-label="Pin panel">📌</button>
+          <button class="bx--btn bx--btn--ghost panel-btn" onclick="closeEditorPanel()" title="Close" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="editor-panel-body">
+        <!-- Configuration Level Selector -->
+        <div class="panel-section">
+          <h3 class="section-title">Deployment Profile</h3>
+          <div class="pill-selector">
+            <button class="pill-btn minimal-btn active" data-level="minimal" onclick="setConfigLevel('minimal')" title="Minimal configuration">
+              <span class="pill-label">Minimal</span>
+              <span class="pill-desc">Basic setup</span>
+            </button>
+            <button class="pill-btn ha-btn" data-level="ha" onclick="setConfigLevel('ha')" title="High availability configuration">
+              <span class="pill-label">High Availability</span>
+              <span class="pill-desc">Multi-region/replicas</span>
+            </button>
+          </div>
+          <div id="config-completeness" class="completeness-indicator">
+            <div class="completeness-bar">
+              <div id="completeness-fill" class="completeness-fill" style="width: 0%"></div>
+            </div>
+            <span id="completeness-text" class="completeness-text">0% Complete</span>
           </div>
         </div>
 
-        <div class="editor-modal-footer">
-          <button class="bx--btn bx--btn--secondary" onclick="closeEditorModal()">Cancel</button>
-          <button id="save-btn" class="bx--btn bx--btn--primary" onclick="saveEditorChanges()">Save Changes</button>
+        <!-- Configuration Form Section -->
+        <div class="panel-section">
+          <h3 class="section-title">Configuration</h3>
+          <div id="editor-form-container"></div>
         </div>
+
+        <!-- Endpoints Swimlane Section -->
+        <div class="panel-section">
+          <h3 class="section-title">Applicable Endpoints</h3>
+          <div id="endpoints-swimlanes" class="swimlanes-container">
+            <!-- Swimlanes will be populated here -->
+          </div>
+        </div>
+
+        <!-- YAML Preview Section -->
+        <div class="panel-section">
+          <h3 class="section-title">YAML Preview</h3>
+          <pre id="yaml-preview" class="yaml-preview">Loading...</pre>
+        </div>
+      </div>
+
+      <div class="editor-panel-footer">
+        <button class="bx--btn bx--btn--secondary" onclick="closeEditorPanel()">Cancel</button>
+        <button id="save-btn" class="bx--btn bx--btn--primary" onclick="saveEditorChanges()">Save Changes</button>
       </div>
     </div>
 

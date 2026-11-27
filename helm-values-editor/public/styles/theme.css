@@ -23,6 +23,13 @@
   --app-warning: #FF832B;
   --app-error: #DA1E28;
   --app-info: #0043CE;
+  --app-swimlane-active-bg: #E6F2FF;
+  --app-swimlane-active-border: #0043CE;
+  --app-swimlane-inactive-bg: #E8E8E8;
+  --app-swimlane-inactive-border: #A8A8A8;
+  --app-input-bg: #fff;
+  --app-code-bg: #262626;
+  --app-code-text: #f4f4f4;
 }
 
 /* Dark Theme */
@@ -45,6 +52,13 @@ html[data-theme="dark"] {
   --app-warning: #ff932b;
   --app-error: #ff5050;
   --app-info: #0f62fe;
+  --app-swimlane-active-bg: #0d3a66;
+  --app-swimlane-active-border: #0f62fe;
+  --app-swimlane-inactive-bg: #393939;
+  --app-swimlane-inactive-border: #525252;
+  --app-input-bg: #262626;
+  --app-code-bg: #0f0f0f;
+  --app-code-text: #f4f4f4;
 }
 
 /* Base element styling */

@@ -1,0 +1,22 @@
+﻿# IVIG Helm Values - Production Environment
+ivig:
+  replicas: 3
+  resources:
+    cpu: 4000m
+    memory: 4Gi
+  tls:
+    enabled: true
+
+ivd:
+  server:
+    replicas: 3
+    backend: postgresql
+  proxy:
+    replicas: 2
+
+postgresql:
+  replicas: 3
+  external: true
+
+mq:
+  enabled: true

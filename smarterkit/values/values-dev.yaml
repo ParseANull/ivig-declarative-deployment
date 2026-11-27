@@ -1,0 +1,22 @@
+﻿# IVIG Helm Values - Development Environment
+ivig:
+  replicas: 2
+  resources:
+    cpu: 1000m
+    memory: 1Gi
+  tls:
+    enabled: false
+
+ivd:
+  server:
+    replicas: 1
+    backend: postgresql
+  proxy:
+    replicas: 1
+
+postgresql:
+  replicas: 1
+  external: false
+
+mq:
+  enabled: true

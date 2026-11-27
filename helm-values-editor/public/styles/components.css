@@ -378,3 +378,145 @@ kbd {
 .form-group:focus-within .form-label {
   color: var(--app-info);
 }
+
+/* Pill Selector Styling */
+.pill-selector {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.pill-btn {
+  flex: 1;
+  min-width: 140px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  border: 2px solid var(--app-border-color);
+  background-color: var(--app-bg-secondary);
+  color: var(--app-text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pill-btn:hover {
+  border-color: var(--app-info);
+  background-color: var(--app-bg-tertiary);
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 67, 206, 0.2);
+}
+
+.pill-btn.active {
+  border-color: var(--app-info);
+  background-color: var(--app-info);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 67, 206, 0.3);
+}
+
+.pill-label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.pill-desc {
+  display: block;
+  font-size: 11px;
+  opacity: 0.8;
+  font-weight: 400;
+}
+
+.pill-btn.active .pill-desc {
+  opacity: 0.9;
+}
+
+/* Minimal profile styling */
+.minimal-btn {
+  --pill-accent: #0043CE;
+}
+
+.minimal-btn.active {
+  background-color: #0043CE;
+  border-color: #0043CE;
+}
+
+/* High Availability profile styling */
+.ha-btn {
+  --pill-accent: #24A148;
+}
+
+.ha-btn.active {
+  background-color: #24A148;
+  border-color: #24A148;
+}
+
+/* Completeness Indicator */
+.completeness-indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  background-color: var(--app-bg-secondary);
+  border-radius: 4px;
+  border: 1px solid var(--app-border-color);
+}
+
+.completeness-bar {
+  width: 100%;
+  height: 6px;
+  background-color: var(--app-bg-tertiary);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.completeness-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #24A148, #42be65);
+  transition: width 0.3s ease;
+  border-radius: 3px;
+}
+
+.completeness-fill.warning {
+  background: linear-gradient(90deg, #FF832B, #ffb81c);
+}
+
+.completeness-fill.error {
+  background: linear-gradient(90deg, #DA1E28, #ff5050);
+}
+
+.completeness-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--app-text-secondary);
+}
+
+.completeness-text.complete {
+  color: var(--app-success);
+}
+
+.completeness-text.warning {
+  color: var(--app-warning);
+}
+
+.completeness-text.error {
+  color: var(--app-error);
+}
+
+/* Required Field Styling */
+.required-field .form-label::after {
+  content: ' *';
+  color: var(--app-error);
+  font-weight: 600;
+}
+
+.required-field .form-input {
+  border-left: 3px solid var(--app-info);
+  background-color: rgba(0, 67, 206, 0.02);
+}

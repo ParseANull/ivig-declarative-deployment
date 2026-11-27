@@ -128,7 +128,7 @@ class HelmValuesEditor {
 
   async openProductEditor(productId) {
     try {
-      await editorModal.open(productId, this.currentValues, this.currentEnvironment);
+      await editorPanel.open(productId, this.currentValues, this.currentEnvironment);
     } catch (error) {
       console.error('Failed to open editor:', error);
       showNotification('Failed to open editor', 'error');
@@ -143,6 +143,12 @@ class HelmValuesEditor {
       await this.loadValues(this.currentEnvironment);
       showNotification(`Switched to ${e.target.value}`, 'info');
     });
+
+    // Panel pin button
+    const pinBtn = document.getElementById('panel-pin-btn');
+    if (pinBtn) {
+      pinBtn.addEventListener('click', () => togglePanelPin());
+    }
 
     // Node selection from diagram
     document.addEventListener('nodeSelected', (e) => {
@@ -165,14 +171,21 @@ class HelmValuesEditor {
 
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
-      // ESC to close modal
-      if (e.key === 'Escape' && editorModal.isOpen) {
-        closeEditorModal();
+      // ESC to close panel
+      if (e.key === 'Escape' && editorPanel.isOpen) {
+        closeEditorPanel();
       }
-      // Ctrl+S to save (if modal is open)
-      if ((e.ctrlKey || e.metaKey) && e.key === 's' && editorModal.isOpen) {
+      // Ctrl+S to save (if panel is open)
+      if ((e.ctrlKey || e.metaKey) && e.key === 's' && editorPanel.isOpen) {
         e.preventDefault();
         saveEditorChanges();
+      }
+      // Ctrl+P to toggle pin
+      if ((e.ctrlKey || e.metaKey) && e.key === 'p' && editorPanel.isOpen) {
+        e.preventDefault();
+        togglePanelPin();
+      }
+    });
       }
     });
   }

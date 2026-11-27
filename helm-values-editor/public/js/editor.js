@@ -1,15 +1,85 @@
 /**
- * Editor Modal - Product Value Editing Interface
- * Handles form creation, validation, and YAML generation
+ * Editor Panel - Product Value Editing Interface with Swimlane Endpoints
+ * Handles form creation, validation, YAML generation, and API endpoint visualization
  */
 
-class EditorModal {
+class EditorPanel {
   constructor() {
     this.currentProduct = null;
     this.currentValues = null;
     this.currentEnvironment = null;
     this.originalValues = null;
     this.isOpen = false;
+    this.isPinned = false;
+    this.configLevel = 'minimal'; // 'minimal' or 'ha'
+    this.productEndpoints = this.initializeEndpoints();
+    this.fieldRequirements = this.initializeFieldRequirements();
+  }
+
+  initializeFieldRequirements() {
+    return {
+      ivig: {
+        minimal: ['replicas', 'resources'],
+        ha: ['replicas', 'resources', 'tls', 'affinity', 'backup'],
+      },
+      ivd: {
+        minimal: ['server.replicas', 'proxy.replicas'],
+        ha: ['server.replicas', 'server.backend', 'proxy.replicas', 'proxy.ha', 'replication'],
+      },
+      proxy: {
+        minimal: ['replicas', 'routing'],
+        ha: ['replicas', 'routing', 'failover', 'consistency', 'monitoring'],
+      },
+      integrator: {
+        minimal: ['enabled', 'schedule'],
+        ha: ['enabled', 'schedule', 'parallelism', 'retry', 'audit'],
+      },
+      postgresql: {
+        minimal: ['external', 'storage'],
+        ha: ['external', 'storage', 'backup', 'monitoring', 'multiaz'],
+      },
+      mq: {
+        minimal: ['enabled'],
+        ha: ['enabled', 'replicas', 'persistence', 'monitoring'],
+      },
+      auth: {
+        minimal: ['policies'],
+        ha: ['policies', 'mfa', 'audit', 'backup'],
+      },
+    };
+  }
+
+  initializeEndpoints() {
+    return {
+      ivig: {
+        label: 'IVIG / WebSphere Liberty',
+        endpoints: ['GET /api/ivig/config', 'POST /api/ivig/deploy', 'PUT /api/ivig/update'],
+      },
+      ivd: {
+        label: 'IBM Verify Directory Server',
+        endpoints: ['GET /api/ivd/topology', 'POST /api/ivd/replicate', 'PUT /api/ivd/sync'],
+      },
+      proxy: {
+        label: 'IBM Verify Directory Proxy',
+        endpoints: ['GET /api/proxy/status', 'POST /api/proxy/failover', 'PUT /api/proxy/config'],
+      },
+      integrator: {
+        label: 'IBM Directory Integrator',
+        endpoints: ['GET /api/integrator/jobs', 'POST /api/integrator/sync', 'DELETE /api/integrator/jobs/:id'],
+      },
+      postgresql: {
+        label: 'Amazon Aurora PostgreSQL',
+        endpoints: ['GET /api/db/status', 'POST /api/db/backup', 'PUT /api/db/config'],
+      },
+      mq: {
+        label: 'IBM MQ / Message Broker',
+        endpoints: ['GET /api/mq/status', 'POST /api/mq/queue', 'PUT /api/mq/config'],
+      },
+      auth: {
+        label: 'IBM Security Access & Auth Toolkit',
+        endpoints: ['GET /api/auth/policies', 'POST /api/auth/policy', 'PUT /api/auth/update'],
+      },
+    };
   }
 
   async open(productId, values, environment) {
@@ -17,23 +87,35 @@ class EditorModal {
     this.currentValues = JSON.parse(JSON.stringify(values));
     this.currentEnvironment = environment;
     this.originalValues = JSON.parse(JSON.stringify(values));
+    this.configLevel = 'minimal'; // Reset to minimal on open
 
     // Set title
     const titleEl = document.getElementById('editor-title');
     const product = document.querySelector(`[data-product-id="${productId}"]`);
     const productName = product?.querySelector('.product-name')?.textContent || productId;
-    titleEl.textContent = `Edit ${productName} - ${environment}`;
+    titleEl.textContent = `${productName}`;
 
     // Create form
     await this.renderForm(productId, values);
 
-    // Show modal
-    const modal = document.getElementById('editor-modal');
-    modal.style.display = 'flex';
+    // Set config level pills
+    document.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    document.querySelector('[data-level="minimal"]').classList.add('active');
+
+    // Render swimlanes
+    this.renderSwimlanes(productId);
+
+    // Show panel
+    const panel = document.getElementById('editor-panel');
+    panel.classList.remove('closed');
+    panel.style.display = 'flex';
     this.isOpen = true;
 
-    // Update YAML preview
+    // Update YAML preview and completeness
     this.updateYamlPreview();
+    this.updateFormFieldsForLevel('minimal');
   }
 
   async renderForm(productId, values) {
@@ -85,11 +167,113 @@ class EditorModal {
     return html;
   }
 
+  renderSwimlanes(productId) {
+    const container = document.getElementById('endpoints-swimlanes');
+    container.innerHTML = '';
+
+    Object.entries(this.productEndpoints).forEach(([endpointKey, { label, endpoints }]) => {
+      const isApplicable = endpointKey === productId;
+      const swimlaneHtml = `
+        <div class="swimlane ${isApplicable ? 'applicable' : 'not-applicable'}">
+          <div class="swimlane-label">${label}</div>
+          <div class="swimlane-endpoints">
+            ${endpoints.map(ep => {
+              const method = ep.split(' ')[0];
+              return `<span class="endpoint-badge ${method.toLowerCase()}">${ep}</span>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      container.innerHTML += swimlaneHtml;
+    });
+  }
+
   formatLabel(key) {
     return key
       .replace(/([A-Z])/g, ' $1')
       .replace(/^./, str => str.toUpperCase())
       .trim();
+  }
+
+  setConfigLevel(level) {
+    this.configLevel = level;
+    
+    // Update pill button styles
+    document.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    document.querySelector(`[data-level="${level}"]`).classList.add('active');
+    
+    // Update form visibility and requirements
+    this.updateFormFieldsForLevel(level);
+    
+    // Update completeness
+    this.updateCompletenessIndicator();
+  }
+
+  updateFormFieldsForLevel(level) {
+    const requirements = this.fieldRequirements[this.currentProduct];
+    if (!requirements) return;
+    
+    const requiredFields = requirements[level] || [];
+    const inputs = document.querySelectorAll('input[data-field]');
+    
+    inputs.forEach(input => {
+      const field = input.dataset.field;
+      const isRequired = requiredFields.includes(field);
+      
+      input.required = isRequired;
+      const formGroup = input.closest('.form-group');
+      if (formGroup) {
+        if (isRequired) {
+          formGroup.classList.add('required-field');
+        } else {
+          formGroup.classList.remove('required-field');
+        }
+      }
+    });
+  }
+
+  calculateCompleteness() {
+    const requirements = this.fieldRequirements[this.currentProduct];
+    if (!requirements) return 0;
+    
+    const requiredFields = requirements[this.configLevel] || [];
+    if (requiredFields.length === 0) return 100;
+    
+    const inputs = document.querySelectorAll('input[data-field]');
+    let completedCount = 0;
+    
+    inputs.forEach(input => {
+      const field = input.dataset.field;
+      if (requiredFields.includes(field) && input.value) {
+        completedCount++;
+      }
+    });
+    
+    return Math.round((completedCount / requiredFields.length) * 100);
+  }
+
+  updateCompletenessIndicator() {
+    const completeness = this.calculateCompleteness();
+    const fill = document.getElementById('completeness-fill');
+    const text = document.getElementById('completeness-text');
+    
+    fill.style.width = completeness + '%';
+    text.textContent = `${completeness}% Complete`;
+    
+    // Update status colors
+    fill.classList.remove('warning', 'error');
+    text.classList.remove('warning', 'error', 'complete');
+    
+    if (completeness === 100) {
+      text.classList.add('complete');
+      text.textContent = `✓ ${completeness}% Complete`;
+    } else if (completeness >= 70) {
+      text.classList.add('warning');
+    } else {
+      text.classList.add('error');
+    }
   }
 
   updateYamlPreview() {
@@ -130,6 +314,9 @@ class EditorModal {
 
     // Store updated values
     this.currentValues = mergedValues;
+
+    // Update completeness indicator
+    this.updateCompletenessIndicator();
   }
 
   generateYaml(obj, indent = 0) {
@@ -168,11 +355,27 @@ class EditorModal {
   }
 
   close() {
-    const modal = document.getElementById('editor-modal');
-    modal.style.display = 'none';
+    const panel = document.getElementById('editor-panel');
+    panel.classList.add('closed');
     this.isOpen = false;
     this.currentProduct = null;
     this.currentValues = null;
+  }
+
+  togglePin() {
+    const panel = document.getElementById('editor-panel');
+    this.isPinned = !this.isPinned;
+    const pinBtn = document.getElementById('panel-pin-btn');
+    
+    if (this.isPinned) {
+      panel.classList.add('pinned');
+      pinBtn.textContent = '📍';
+      pinBtn.title = 'Unpin panel';
+    } else {
+      panel.classList.remove('pinned');
+      pinBtn.textContent = '📌';
+      pinBtn.title = 'Pin panel';
+    }
   }
 
   async save() {
@@ -203,7 +406,7 @@ class EditorModal {
         'success'
       );
 
-      // Close modal and refresh diagram
+      // Close panel and refresh diagram
       this.close();
       document.dispatchEvent(new Event('valuesUpdated'));
     } catch (error) {
@@ -218,18 +421,29 @@ class EditorModal {
   }
 }
 
-// Global editor modal instance
-const editorModal = new EditorModal();
+// Global editor panel instance
+const editorPanel = new EditorPanel();
 
-// Modal control functions
-function openEditorModal() {
+// Panel control functions
+function openEditorPanel() {
   // Will be called by app.js when node is selected
 }
 
-function closeEditorModal() {
-  editorModal.close();
+function closeEditorPanel() {
+  editorPanel.close();
+}
+
+function togglePanelPin() {
+  editorPanel.togglePin();
 }
 
 function saveEditorChanges() {
-  editorModal.save();
+  editorPanel.save();
 }
+
+function setConfigLevel(level) {
+  editorPanel.setConfigLevel(level);
+}
+
+// Backward compatibility
+const editorModal = editorPanel;
