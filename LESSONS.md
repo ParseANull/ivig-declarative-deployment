@@ -1,5 +1,15 @@
 # Lessons
 
+## 2026-11-27 - product configuration catalog with commented examples
+
+- Product native configuration schemas can be fully documented in existing config files without changing deployment behavior: keep every non-empty example line commented out, link the YAML file to a central catalog, and separately trace which settings are currently Helm-wired versus ship-only.
+- Configuration inventory establishes the distinction between EXPOSED (Helm values → configuration input), FILE-ONLY (chart packages native files but no env values), NOT-RENDERED (files not currently deployed), and VERIFY (format/version/runtime behavior unestablished).
+- YAML comments preserve documentation inline; JSON files cannot have comments per standard. Document JSON-based option sets (e.g., ISVART, Analytics) in a Markdown reference table in the central catalog rather than trying to work around JSON's limitation.
+- Commented configuration examples are most valuable when they show every currently documented option alongside brief inline explanations of purpose, accepted values, and use case — not just a few representative examples.
+- A centralized PRODUCT-CONFIGURATION-CATALOG.md that traces every setting from chart values through installer YAML, properties templates, Secrets, to native output formats becomes the single source of truth for configuration wiring status and unresolved verifications.
+- Database type normalization requires both input keys in the dict (e.g., both `postgres` and `postgresql` after lowercasing) even when they map to the same canonical output; the user-facing input accepts both spellings, but the lookup must have both keys to succeed.
+- Chart validation should include database type mapping tests with multiple spellings (lowercase, uppercase, mixed-case) to verify the normalization pipeline works correctly end-to-end.
+
 ## 2026-11-26 - baseline inventory
 
 - The upstream chart is designed as a standalone/demo-capable Helm deployment. Production EKS requirements must be added without assuming that internal PostgreSQL or a single IVD pod is a valid production topology.

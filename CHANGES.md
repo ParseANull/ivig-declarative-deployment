@@ -45,7 +45,13 @@ All notable changes to this project will be documented in this file.
 - Move the Office 365 client secret out of the generated properties ConfigMap and into the existing `extcreds` Secret/pre-initialization encryption workflow; document its external-secret key and add render assertions.
 - Normalize supported `db.dbtype` names case-insensitively, reject unsupported non-empty values, and test the generated DB2/Oracle/PostgreSQL properties; retain PostgreSQL JDBC TLS/certificate verification as an open runtime gate.
 
-## 2.5.3 (2026-11-19)
+## 2.5.4 (unreleased)
+
+- Add comprehensive commented configuration examples to `isvdi_config.yaml`, `ldap_config.yaml`, and ISVART reference documentation to establish the full horizon of supported options without changing active defaults or behavior.
+- Complete the product configuration catalog with full option inventory for ISVDI, IVD server/proxy/seed, ISVART, Liberty, MQ, demo PostgreSQL, and Analytics; link IBM 11.0.0 schema references and document which settings are templated versus file-defined.
+- Validate all 294 IVD 11.0.0 schema paths in extracted documentation and cross-reference them with current deployment values.
+
+## 2.5.3 (2026-11-26)
 
 This version optimizes health check probes and extends deadlock elimination
 
