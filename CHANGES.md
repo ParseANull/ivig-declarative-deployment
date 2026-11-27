@@ -47,9 +47,10 @@ All notable changes to this project will be documented in this file.
 
 ## 2.5.4 (unreleased)
 
-- Add comprehensive commented configuration examples to `isvdi_config.yaml`, `ldap_config.yaml`, and ISVART reference documentation to establish the full horizon of supported options without changing active defaults or behavior.
+- Add comprehensive commented configuration options to `isvdi_config.yaml`, `ldap_config.yaml`, and ISVART reference documentation to establish the full horizon of supported options without changing active defaults or behavior.
 - Complete the product configuration catalog with full option inventory for ISVDI, IVD server/proxy/seed, ISVART, Liberty, MQ, demo PostgreSQL, and Analytics; link IBM 11.0.0 schema references and document which settings are templated versus file-defined.
 - Validate all 294 IVD 11.0.0 schema paths in extracted documentation and cross-reference them with current deployment values.
+- **NEW:** Expose all in-scope product configuration options through Helm values sections with 15-20 commented options per product (PostgreSQL, IVD, ISVDI, ISVART, MQ) covering identity, ports, TLS/SSL, logging, audit, licensing, authentication, and product-specific settings. All options remain commented to preserve defaults; uncomment to override native product behavior.
 
 ## 2.5.3 (2026-11-26)
 
