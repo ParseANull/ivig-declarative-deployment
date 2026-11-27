@@ -68,6 +68,10 @@ class HelmValuesEditor {
       // Initialize diagram
       diagram = new ArchitectureDiagram('diagram-container');
       await diagram.initialize(products);
+
+      // Initialize diagram bindings (configuration ↔ diagram reactivity)
+      diagramBindings = new DiagramBindings(diagram, editorPanel);
+      diagramBindings.initialize();
     } catch (error) {
       console.error('Failed to load products:', error);
       showNotification('Failed to load products', 'error');
@@ -116,9 +120,10 @@ class HelmValuesEditor {
       const { values } = await api.getValues(env);
       this.currentValues = values;
       
-      // Update diagram with values
-      if (diagram && diagram.cy) {
-        // Could highlight nodes based on configuration state
+      // Update diagram bindings with new configuration values
+      if (diagramBindings) {
+        diagramBindings.currentValues = values;
+        diagramBindings.updateAllComponentVisuals();
       }
     } catch (error) {
       console.error(`Failed to load values for ${env}:`, error);

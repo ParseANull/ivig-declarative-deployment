@@ -209,6 +209,14 @@ class EditorPanel {
     
     // Update completeness
     this.updateCompletenessIndicator();
+
+    // Emit profile change event for diagram bindings
+    document.dispatchEvent(new CustomEvent('profileChanged', {
+      detail: {
+        level: level,
+        productId: this.currentProduct,
+      }
+    }));
   }
 
   updateFormFieldsForLevel(level) {
@@ -317,6 +325,23 @@ class EditorPanel {
 
     // Update completeness indicator
     this.updateCompletenessIndicator();
+
+    // Emit configuration change event for diagram bindings
+    document.dispatchEvent(new CustomEvent('configChanged', {
+      detail: {
+        productId: this.currentProduct,
+        values: mergedValues,
+        level: this.configLevel,
+      }
+    }));
+
+    // Emit form updated event
+    document.dispatchEvent(new CustomEvent('formUpdated', {
+      detail: {
+        productId: this.currentProduct,
+        values: mergedValues[this.currentProduct] || {},
+      }
+    }));
   }
 
   generateYaml(obj, indent = 0) {

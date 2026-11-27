@@ -520,3 +520,248 @@ kbd {
   border-left: 3px solid var(--app-info);
   background-color: rgba(0, 67, 206, 0.02);
 }
+
+/* ============================================================================
+   Diagram State Indicators - Configuration ↔ Visual Feedback
+   ============================================================================ */
+
+/* Node state: Complete configuration */
+.cy-node.complete {
+  border-width: 3px;
+  border-color: #24A148;
+}
+
+.cy-node.complete::after {
+  content: '✓';
+  position: absolute;
+  font-size: 12px;
+  font-weight: bold;
+  color: #24A148;
+}
+
+/* Node state: Partial configuration */
+.cy-node.pending {
+  border-width: 2px;
+  border-color: #FFB81C;
+  animation: pulse-warning 2s ease-in-out infinite;
+}
+
+@keyframes pulse-warning {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 184, 28, 0.3); }
+  50% { box-shadow: 0 0 0 4px rgba(255, 184, 28, 0.1); }
+}
+
+/* Node state: Missing required fields */
+.cy-node.missing {
+  border-width: 2px;
+  border-color: #DA1E28;
+  opacity: 0.9;
+}
+
+.cy-node.missing::before {
+  content: '!';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  background-color: #DA1E28;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 11px;
+}
+
+/* Node state: Not applicable for current profile */
+.cy-node.not-applicable {
+  opacity: 0.4;
+  border-style: dashed;
+  border-color: #8F8F8F;
+}
+
+/* Swimlane Container (for grouping related components) */
+.swimlane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-left: 3px solid var(--app-border-color);
+  background-color: var(--app-bg-secondary);
+  border-radius: 4px;
+  transition: opacity 0.3s ease;
+}
+
+.swimlane.not-applicable {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.swimlane-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--app-text-primary);
+}
+
+.swimlane-endpoints {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--app-text-secondary);
+}
+
+.swimlane-endpoint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.swimlane-endpoint::before {
+  content: '→';
+  font-weight: 600;
+  color: var(--app-info);
+}
+
+.swimlane.not-applicable .swimlane-endpoint::before {
+  color: var(--app-border-color);
+}
+
+/* Node Badge Styling (showing replicas, HA status, etc.) */
+.node-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background-color: var(--app-info);
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 11px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.node-badge.ha {
+  background-color: #24A148;
+}
+
+.node-badge.warning {
+  background-color: #FFB81C;
+  color: #000;
+}
+
+.node-badge.error {
+  background-color: #DA1E28;
+  color: white;
+}
+
+/* Context Menu Styling */
+.context-menu {
+  background-color: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  min-width: 160px;
+  animation: context-menu-appear 0.15s ease-out;
+}
+
+@keyframes context-menu-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  color: var(--app-text-primary);
+  cursor: pointer;
+  font-size: 12px;
+  user-select: none;
+  transition: all 0.15s ease;
+  border-left: 3px solid transparent;
+}
+
+.context-menu-item:hover {
+  background-color: var(--app-bg-tertiary);
+  border-left-color: var(--app-info);
+  color: var(--app-info);
+}
+
+.context-menu-item span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  opacity: 0.6;
+}
+
+.context-menu-item:hover span {
+  opacity: 1;
+}
+
+/* Diagram Status Legend */
+.diagram-status-legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px;
+  background-color: var(--app-bg-secondary);
+  border-radius: 4px;
+  border: 1px solid var(--app-border-color);
+  font-size: 12px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.legend-indicator.complete {
+  background-color: #24A148;
+  border: 2px solid #24A148;
+}
+
+.legend-indicator.pending {
+  background-color: #FFB81C;
+  border: 2px solid #FFB81C;
+}
+
+.legend-indicator.missing {
+  background-color: white;
+  border: 2px solid #DA1E28;
+}
+
+.legend-indicator.not-applicable {
+  background-color: rgba(100, 100, 100, 0.2);
+  border: 2px dashed #8F8F8F;
+}
+
+.legend-label {
+  color: var(--app-text-secondary);
+  font-size: 11px;
+}
