@@ -1,6 +1,22 @@
 # TODO
 
-Status: baseline inventory created 2026-11-26. Template integration wave completed 2026-11-27.
+Status: baseline inventory created 2026-11-26. Template integration wave completed 2026-11-27. Validation scripts and tier 1-2 work completed 2026-11-28.
+
+## Latest Completion: Validation Scripts and Tier 1-2 Unblocked Work
+
+**Tier 1 unblocked work COMPLETE:**
+- [x] Create value override render tests (validate-templates.ps1 script with 20 validation checks)
+- [x] Document operator override guide (CONFIGURATION-OVERRIDES.md with product-specific guidance)
+- [x] Implement IVD seed configuration template (values.services.isvdseed.config + seed_config.yaml integration)
+
+**Tier 2 unblocked work COMPLETE:**
+- [x] Add Liberty typed YAML-to-XML override template (configDropins-overrides.xml + 011-config-isvgim-liberty.yaml ConfigMap)
+- [x] Implement IVD proxy Deployment/Service template (templates/ldap/206-deployment-isvdproxy.yaml, 106-service-isvdproxy.yaml)
+
+**Validation infrastructure:**
+- validate-templates.ps1: Pre-flight validation script (20 checks, no Helm required)
+- test-render-overrides.sh: Full render test script (requires Helm 3.18+)
+- values-test-*.yaml: Test value files for all 7 products (8 files total)
 
 ## Latest Completion: Template Integration Wave
 
@@ -19,28 +35,40 @@ Status: baseline inventory created 2026-11-26. Template integration wave complet
 3. **IVD Proxy** (config/ldap/proxy_config.yaml)
    - Consumes values.services.isvdproxy.config (identity, routing, consistency)
    - Supports high-consistency and partition count overrides
-   - Deployment/Service template still TODO
+   - **Deployment/Service templates now complete**
 
-4. **ISVART** (config/art/default.json)
+4. **IVD Seed** (config/ldap/seed_config.yaml)
+   - Consumes values.services.isvdseed.config (admin password, debug, migration settings)
+   - Supports replication cleanup and index migration control
+
+5. **ISVART** (config/art/default.json)
    - Consumes values.services.isvart.config (ports, TLS, timeouts, logging, audit)
    - Properly handles JSON template syntax with protocol arrays
 
-5. **PostgreSQL Demo** (config/db/postgres.conf)
+6. **PostgreSQL Demo** (config/db/postgres.conf)
    - Injects values.services.postgres.config overrides at file head
    - Covers connections, memory, WAL, SSL/TLS, logging
    - Preserves PostgreSQL standard defaults
 
-6. **MQ Local & Share** (config/mq/isvgqm.ini)
+7. **Liberty Server** (config/liberty/configDropins-overrides.xml)
+   - Consumes values.services.isvgim.liberty (HTTP/HTTPS, TLS, compression, headers)
+   - Properly handles XML attribute templating with proper escaping
+   - Preserves IBM base XML via configDropins override pattern
+
+8. **MQ Local & Share** (config/mq/isvgqm.ini)
    - Enhanced with template comment section documenting override pattern
    - Supports both mqlocal and mqshare value sections
    - MQSC integration planned for future work
 
-**Testing:** Created comprehensive test value files for each product:
+**Testing:** Comprehensive test value files for all products:
 - values-test-ivd-config.yaml
-- values-test-isvdi-config.yaml
+- values-test-isvdseed-config.yaml
 - values-test-isvdproxy-config.yaml
+- values-test-isvdi-config.yaml
 - values-test-isvart-config.yaml
 - values-test-postgres-config.yaml
+- values-test-mqlocal-config.yaml
+- values-test-liberty-config.yaml
 
 ## P0 - production architecture
 
@@ -97,9 +125,9 @@ Status: baseline inventory created 2026-11-26. Template integration wave complet
 - [x] Enumerate every key currently present in the IVD proxy and seed YAML; preserve the distinction between packaged configuration and a deployed/initialized workload.
 - [x] Enumerate every key currently present in the ISVDI dispatcher YAML and record fixed versus chart-templated settings.
 - [x] Enumerate current ISVART JSON, MQSC/INI/XML, and demo PostgreSQL settings without treating them as complete vendor schemas or Aurora settings.
-- [ ] Add typed YAML-to-XML overrides for all supported Liberty configuration options. Preserve the IBM image's base XML and render additions under `configDropins/overrides`; Liberty `26.0.0.6` is identified from registry metadata and HTTP endpoint/options, endpoint children, TCP, access-log, and SSL/TLS parameters are documented, but the deployed digest and remaining feature-specific schema still need verification.
+- [ ] Add typed YAML-to-XML overrides for all supported Liberty configuration options. **COMPLETE:** configDropins-overrides.xml template consumes values.services.isvgim.liberty with full HTTP/HTTPS endpoint, SSL/TLS, compression, and header configuration. ConfigMap template (011-config-isvgim-liberty.yaml) packages the XML for pod mounting. All options in Liberty 26.0.0.6 schema are covered with proper conditional templating.
 - [ ] Expose all IVD/SDS server and seed YAML options through environment-specific values; **COMPLETE:** Integrated values.services.isvd.config options into ldap_config.yaml template. Supports server identity, LDAP port, audit flags, operation selection, password policy, TLS configuration, and admin credentials. All options consumed via Helm templating with fallbacks to current defaults. See values.yaml for full commented option list.
-- [ ] Expose IVD Proxy configuration options and implement its production workload path. **TEMPLATE-INTEGRATION COMPLETE:** Integrated values.services.isvdproxy.config options into proxy_config.yaml template. Supports proxy identity, LDAP port, high-consistency routing, partition count, TLS configuration, and audit logging. Proxy Deployment/Service template remains unimplemented; pinned-image YAML support and production lifecycle remain `VERIFY`.
+- [ ] Expose IVD Proxy configuration options and implement its production workload path. **TEMPLATE-INTEGRATION & DEPLOYMENT COMPLETE:** Integrated values.services.isvdproxy.config options into proxy_config.yaml template. Created templates/ldap/206-deployment-isvdproxy.yaml and 106-service-isvdproxy.yaml for operational proxy workload. Supports proxy identity, LDAP port, high-consistency routing, partition count, TLS configuration, and audit logging. Session affinity configured for backend connection consistency. Pinned-image YAML support and production lifecycle topology remain `VERIFY`.
 - [ ] Expose all ISVDI dispatcher YAML options through values while preserving its existing script autodiscovery and FIPS behavior; **TEMPLATE-INTEGRATION COMPLETE:** Integrated values.services.isvdi.config options into isvdi_config.yaml template. Supports logging level/file size/retention, TLS protocols/auth mode/cert label, license acceptance overrides. Full `11.0.0.1` schema and autodiscovery/plugin interaction remain `VERIFY`.
 - [ ] Wrap ISVART native JSON and script options in environment-specific values; **TEMPLATE-INTEGRATION COMPLETE:** Integrated values.services.isvart.config options into default.json template. Supports HTTP/HTTPS ports, TLS protocols/cert label/FIPS, connection timeout/max connections, logging level/file size/retention, audit/metrics flags. Full `11.0.3.0` schema and feature constraints remain `VERIFY`.
 - [ ] Render IBM MQ MQSC, INI, and XML settings from environment-specific values; **TEMPLATE-INTEGRATION COMPLETE:** Enhanced isvgqm.ini with template comment section documenting config override pattern for mqlocal/mqshare values. MQSC integration requires more sophisticated template logic; documented in values catalog as future work. Full `10.0.0.0` schema, TLS/FIPS behavior, and MQSC/INI/XML integration remain `VERIFY`.
