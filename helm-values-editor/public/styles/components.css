@@ -1,0 +1,380 @@
+/**
+ * Components CSS - Carbon Component Overrides and Customization
+ */
+
+/* Cytoscape Diagram Styling */
+#cy {
+  width: 100%;
+  height: 100%;
+}
+
+/* Node styling */
+.cy-node {
+  content: data(label);
+  text-valign: center;
+  text-halign: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: white;
+}
+
+/* Product category colors */
+.product-compute {
+  background-color: #0043CE;
+  border-width: 2px;
+  border-color: #0043CE;
+}
+
+.product-directory {
+  background-color: #8A3FFC;
+  border-width: 2px;
+  border-color: #8A3FFC;
+}
+
+.product-integration {
+  background-color: #FF832B;
+  border-width: 2px;
+  border-color: #FF832B;
+}
+
+.product-storage {
+  background-color: #24A148;
+  border-width: 2px;
+  border-color: #24A148;
+}
+
+.product-messaging {
+  background-color: #198038;
+  border-width: 2px;
+  border-color: #198038;
+}
+
+/* Edge styling */
+.cy-edge {
+  line-color: #8F8F8F;
+  source-arrow-color: #8F8F8F;
+  target-arrow-color: #8F8F8F;
+  width: 2px;
+}
+
+.cy-edge.optional {
+  line-style: dashed;
+  line-color: #A8A8A8;
+}
+
+.cy-edge.critical {
+  line-color: #DA1E28;
+  width: 3px;
+}
+
+/* Node selected state */
+.cy-node:selected {
+  background-color: #FFD700;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Dark theme overrides for Cytoscape */
+html[data-theme="dark"] .cy-node.product-compute {
+  background-color: #0F62FE;
+}
+
+html[data-theme="dark"] .cy-node.product-directory {
+  background-color: #A665FF;
+}
+
+html[data-theme="dark"] .cy-node.product-integration {
+  background-color: #FF932B;
+}
+
+html[data-theme="dark"] .cy-node.product-storage {
+  background-color: #42BE65;
+}
+
+html[data-theme="dark"] .cy-node.product-messaging {
+  background-color: #24A148;
+}
+
+html[data-theme="dark"] .cy-edge {
+  line-color: #A8A8A8;
+  source-arrow-color: #A8A8A8;
+  target-arrow-color: #A8A8A8;
+}
+
+html[data-theme="dark"] .cy-edge.optional {
+  line-color: #707070;
+}
+
+/* Button styling */
+.bx--btn {
+  font-weight: 500;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.bx--btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.bx--btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.bx--btn--primary {
+  background-color: var(--app-info);
+  color: white;
+}
+
+.bx--btn--primary:hover:not(:disabled) {
+  background-color: #0036A5;
+}
+
+.bx--btn--secondary {
+  background-color: var(--app-bg-secondary);
+  color: var(--app-text-primary);
+  border: 1px solid var(--app-border-color);
+}
+
+.bx--btn--secondary:hover:not(:disabled) {
+  background-color: var(--app-bg-tertiary);
+}
+
+.bx--btn--ghost {
+  color: var(--app-text-primary);
+}
+
+.bx--btn--ghost:hover:not(:disabled) {
+  background-color: var(--app-bg-secondary);
+}
+
+/* Input styling */
+.bx--text-input {
+  background-color: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
+  color: var(--app-text-primary);
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.bx--text-input:focus {
+  outline: none;
+  border-color: var(--app-info);
+  box-shadow: 0 0 0 2px rgba(0, 67, 206, 0.2);
+}
+
+.bx--text-input:disabled {
+  background-color: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
+  cursor: not-allowed;
+}
+
+/* Select styling */
+.bx--select {
+  background-color: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
+  color: var(--app-text-primary);
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.bx--select:focus {
+  outline: none;
+  border-color: var(--app-info);
+}
+
+.bx--select option {
+  background-color: var(--app-bg-primary);
+  color: var(--app-text-primary);
+  padding: 8px;
+}
+
+/* Label styling */
+.bx--label {
+  color: var(--app-text-primary);
+  font-weight: 500;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+/* Fieldset styling */
+.bx--fieldset {
+  margin-bottom: 16px;
+  padding: 0;
+  border: none;
+}
+
+/* Loading indicator */
+.bx--loading {
+  --cds-ui-05: var(--app-bg-tertiary);
+  --cds-interactive-01: var(--app-info);
+}
+
+/* Alert/Notification styling */
+.bx--inline-notification {
+  background-color: var(--app-bg-secondary);
+  border-left: 4px solid var(--app-info);
+  color: var(--app-text-primary);
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+
+.bx--inline-notification__title {
+  font-weight: 600;
+  margin: 0;
+}
+
+.bx--inline-notification__subtitle {
+  margin: 4px 0 0 0;
+  font-size: 12px;
+  color: var(--app-text-secondary);
+}
+
+.bx--inline-notification--error {
+  border-left-color: var(--app-error);
+}
+
+.bx--inline-notification--warning {
+  border-left-color: var(--app-warning);
+}
+
+.bx--inline-notification--success {
+  border-left-color: var(--app-success);
+}
+
+/* Progress bar */
+.bx--progress {
+  background-color: var(--app-bg-secondary);
+}
+
+.bx--progress-step--complete .bx--progress__segment {
+  background-color: var(--app-success);
+}
+
+.bx--progress-step--current .bx--progress__segment {
+  background-color: var(--app-info);
+}
+
+/* Modal close button */
+.editor-modal-header .bx--btn--ghost {
+  font-size: 20px;
+  padding: 0;
+  min-width: 40px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Spinner/Loading animation */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--app-bg-tertiary);
+  border-top-color: var(--app-info);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* Scroll bar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--app-bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--app-border-color);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--app-text-secondary);
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-color: var(--app-border-color) var(--app-bg-secondary);
+  scrollbar-width: thin;
+}
+
+/* Tooltip styling */
+.tooltip {
+  background-color: var(--app-bg-secondary);
+  color: var(--app-text-primary);
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* Code/YAML styling */
+code, pre {
+  font-family: 'Monaco', 'Courier New', monospace;
+  background-color: var(--app-bg-secondary);
+  color: var(--app-text-primary);
+  padding: 2px 4px;
+  border-radius: 2px;
+  font-size: 12px;
+}
+
+pre {
+  padding: 12px;
+  overflow-x: auto;
+  line-height: 1.4;
+}
+
+/* Keyboard key styling */
+kbd {
+  background-color: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+/* Success/Error state styling */
+.form-input.error {
+  border-color: var(--app-error);
+  background-color: rgba(218, 30, 40, 0.05);
+}
+
+.form-input.success {
+  border-color: var(--app-success);
+  background-color: rgba(36, 161, 72, 0.05);
+}
+
+.form-input.warning {
+  border-color: var(--app-warning);
+  background-color: rgba(255, 131, 43, 0.05);
+}
+
+/* Disabled state */
+.form-input:disabled {
+  background-color: var(--app-bg-tertiary);
+  color: var(--app-text-secondary);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Focus within styling */
+.form-group:focus-within {
+  outline: none;
+}
+
+.form-group:focus-within .form-label {
+  color: var(--app-info);
+}
