@@ -99,6 +99,65 @@ partition go down, the first returning write server can be restored
 automatically. Therefore, a strict no-auto-failback guarantee is not
 established by setting the documented option alone.
 
+### Schema configuration documentation
+
+The IBM Verify Directory schema documentation (extracted from ibm_references) provides authoritative configuration details:
+
+**Proxy Backend Pool Configuration**
+- `serverGroupMember`: Defines backend server role within a group (primary-write, replica, etc.)
+- `serverGroupMemberPriority`: Integer priority (1–5) for failover ordering; 1 is highest
+- `maxConnections`: Number of connections maintained per backend
+- `operationalServerForPartition`: Designates a specific backend as the write target (high consistency)
+- `connRetryCount`: Retry mechanism for failed connections
+
+**Proxy Health Checking**
+- `healthCheckFeasible`: Enable/disable health checks on Root DSE
+- `healthCheckLimitOutstandingRequests`: Mark backend hung after N pending requests (configurable)
+- `healthCheckInterval`: Frequency of health checks (milliseconds)
+
+**Auto-Failback Behavior**
+- `autoFailbackReplicationThreshold`: Replication queue size threshold (default: 50MB)
+- When queue exceeds threshold, auto-failback is suppressed until queues drain
+- Applies only after all backends in a tier are down
+
+**Replica Replication Configuration** (from seed documentation)
+- `replicationRole`: master, consumer, or peer
+- `seedConfiguration`: Automated seed from principal during replica initialization
+- `replicationAgreement`: Configuration for replication from principal to replicas
+
+### Production topology validation checklist
+
+Before deploying to production, verify:
+
+1. **Backend Count & Replication**
+   - [ ] Minimum 2 replicas for high availability
+   - [ ] All replicas in peer-to-peer replication topology (confirmed from IBM scaling guide)
+   - [ ] Replication agreements created and validated
+   - [ ] Replication queue stable (< `autoFailbackReplicationThreshold`)
+
+2. **Operational Proxy Configuration**
+   - [ ] High consistency enabled (`primarywrite` role assigned to all backends)
+   - [ ] All backends in same server group (mirrors)
+   - [ ] `autoFailback` disabled in proxy configuration
+   - [ ] Health check parameters tuned to your latency expectations (< 30s false positive)
+
+3. **Proxy Failover Behavior**
+   - [ ] Connection affinity verified: same client remains on backend until failure
+   - [ ] Failover to next available backend in group (not independent requests)
+   - [ ] Proxy container restart does not cause directory connection loss
+
+4. **Reporting Proxy (if enabled)**
+   - [ ] Separate proxy instance deployed
+   - [ ] High consistency disabled on reporting proxy
+   - [ ] Server group routing prioritizes backends NOT serving operational traffic
+   - [ ] Falls back to operational backends if reporting backends unavailable
+
+5. **Kubernetes Integration**
+   - [ ] Replica count in `values.ldap.topology.backendCount`
+   - [ ] StatefulSet or Deployment configured to maintain replica affinity across restarts
+   - [ ] Container probes (startup, liveness, readiness) independent of proxy health checks
+   - [ ] PVC provisioning for persistent replication state
+
 For proxy-instance failover, IBM's [proxy failover guide](https://www.ibm.com/docs/en/verify-directory/11.0.0?topic=directories-failover-between-proxy-servers)
 requires identical, independent proxies behind an external load balancer.
 The first operation sent to a failed proxy returns an error; clients must
