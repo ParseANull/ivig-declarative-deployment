@@ -2,6 +2,25 @@
 
 Alternative deployment method for IBM Verify Identity Governance for GitOps-driven K8s environments
 
+## 📚 Documentation Navigation
+
+**Start here based on your role:**
+
+| Role | Start with | Then read |
+|------|-----------|-----------|
+| **New to project** | [Quick Start](docs/QUICK-START.md) (5 min) | [Architecture](docs/ARCHITECTURE.md) |
+| **Platform engineer** | [Architecture](docs/ARCHITECTURE.md) | [Deployment Guide](docs/DEPLOYMENT-GUIDE.md) |
+| **Directory admin** | [LDAP Topology](docs/LDAP-TOPOLOGY.md) | [IBM Directory Deployment](docs/IBM-VERIFY-DIRECTORY-DEPLOYMENT-GUIDE.md) |
+| **SRE/Ops** | [Configuration Overrides](docs/CONFIGURATION-OVERRIDES.md) | [CI/CD Pipelines](docs/CI-CD-PIPELINES.md), [Recovery](docs/RECOVERY.md) |
+| **Troubleshooting** | [Configuration Overrides](docs/CONFIGURATION-OVERRIDES.md) troubleshooting | [IBM Directory Deployment](docs/IBM-VERIFY-DIRECTORY-DEPLOYMENT-GUIDE.md) troubleshooting section |
+
+**Reference documentation:**
+- [IBM Verify Directory References Index](docs/IBM-REFERENCES-INDEX.md) — Guide to all directory-related documentation
+- [Helm Values Reference](docs/HELM-VALUES-REFERENCE.md) — All chart parameters
+- [Product Configuration Catalog](docs/PRODUCT-CONFIGURATION-CATALOG.md) — All 7 products & their options
+
+---
+
 ## Goals and Scope
 
 The goal of the project is to provide an alternative deployment concept which allows deploying IVIG from scratch via GitOps-driven continuous delivery - which is standard in cloud native environments.
