@@ -50,12 +50,74 @@ services:
       external: 30555
       http: 8001
       https: 9471
+    # We expose ISVART configuration options through this section. All values
+    # are commented to preserve chart defaults. The ISVART native JSON format
+    # has no inline comments; see docs/PRODUCT-CONFIGURATION-CATALOG.md for the
+    # full option reference with IBM 11.0.3.0 schema.
+    config:
+      # HTTP and HTTPS server configuration
+      #httpPort: 8001  # HTTP listener port
+      #httpsPort: 9471  # HTTPS listener port
+      #externalPort: 30555  # External service port
+      # TLS/SSL settings
+      #tlsProtocols:  # Supported TLS protocols; pinned-image support unverified
+      #  - "TLSv1.2"
+      #  - "TLSv1.3"
+      #tlsEnabled: true  # Enable TLS/SSL
+      #tlsCertLabel: isvgim  # Certificate label from keystore
+      #tlsFips: false  # Enable FIPS mode
+      # Connection and timeout settings
+      #connectionTimeout: 30000  # Connection timeout in milliseconds
+      #readTimeout: 60000  # Read timeout in milliseconds
+      #maxConnections: 200  # Maximum concurrent connections
+      # Logging configuration
+      #logging:
+      #  level: INFO  # Log level: ERROR, WARN, INFO, DEBUG, TRACE
+      #  maxFileSize: 20  # Maximum log file size in MB
+      #  maxFiles: 10  # Maximum number of log files to retain
+      # Audit and monitoring
+      #auditEnabled: false  # Enable runtime operation audit logging
+      #metricsEnabled: false  # Enable runtime metrics collection
+      # License and security
+      #licenseAcceptance: limited  # "", "limited", "standard", or "enterprise"
+      #licenseKey: null  # License material (never commit actual key)
+      #handle409: true  # Handle HTTP 409 Conflict responses
   isvdi:
     # We scale the dispatcher workload independently from directory replication.
     #replicas: 1
     ports:
       api: 1099
       object: 42001
+    # We expose ISVDI dispatcher configuration options through this section.
+    # All values are commented to preserve chart defaults. The dispatcher has
+    # built-in script autodiscovery and FIPS behavior; uncomment to override.
+    # See docs/PRODUCT-CONFIGURATION-CATALOG.md for the full IBM 11.0.0.1 schema
+    # and option constraints.
+    config:
+      # Logging configuration
+      #logging:
+      #  level: INFO  # Log level: ERROR, WARN, INFO, DEBUG, TRACE
+      #  maxFileSize: 20  # Maximum log file size in MB
+      #  maxFiles: 10  # Maximum number of log files to retain
+      # TLS/SSL settings
+      #tlsProtocols:  # Supported TLS protocols; pinned-image support unverified
+      #  - "TLS12"
+      #  - "TLS13"
+      #tlsAuthMode: ServerAuth  # ServerAuth or ServerClientAuth (mutual auth)
+      #tlsCertLabel: isvgim  # Certificate label from keyfile
+      #tlsFips: false  # Enable FIPS mode for cryptographic operations
+      # API server
+      #apiPort: 1099  # API listener port
+      #objectPort: 42001  # Object listener port
+      # Audit and security
+      #auditEnabled: false  # Enable dispatcher operation audit logging
+      # License and authentication
+      #licenseAcceptance: limited  # "", "limited", "standard", or "enterprise"
+      #licenseKey: null  # License material (never commit actual key)
+      # Dispatcher autodiscovery and plugins (native behavior preserved)
+      # - Script discovery is enabled by default
+      # - Plugin loading path remains under ISVDI_HOME
+      # - Custom plugins are mounted separately from configuration
   isvd:
     auditlog: false
     group: 1000
@@ -69,6 +131,50 @@ services:
     rootSuffix: dc=ivig
     user: 1000
     pgSharedMemory: 64Mi
+    # We expose IVD server configuration options through this section. All values
+    # are commented to preserve chart defaults. Uncomment and modify to override
+    # native IVD behavior. See docs/PRODUCT-CONFIGURATION-CATALOG.md for the full
+    # IBM 11.0.0 schema reference and option constraints.
+    config:
+      # Server identity and topology
+      #serverId: isvd-replica-1  # Unique identifier across replication topology
+      # LDAP ports (require restart to apply)
+      #ldapPort: 0  # Disable LDAP; use LDAPS instead (0 disables)
+      #ldapsPort: 9636  # LDAPS listener port
+      # License acceptance and material
+      #licenseAcceptance: limited  # "", "limited", "standard", or "enterprise"
+      #licenseKey: null  # License material (never commit actual key)
+      # Administrator credentials (injected from extcreds Secret)
+      #adminDN: "cn=root"  # Directory administrator DN
+      #adminPassword: "secret:isvdcred/adminpwd"  # Retrieved from Secret
+      # Audit logging
+      #auditEnabled: false  # Enable directory operation audit logging
+      #auditToFile: false  # Route audit to file (true) or internal buffer (false)
+      #auditJsonFormat: true  # JSON (true) or text (false) format
+      # Audit operation flags (defaults differ; uncomment to override)
+      #auditOperations:
+      #  add: true
+      #  bind: true
+      #  compare: true
+      #  delete: true
+      #  extendedOp: true
+      #  modify: true
+      #  modifyDn: true
+      #  search: true
+      #  unbind: true
+      # Password policy
+      #passwordPolicyEnabled: false  # Enforce IBM administrative password policy
+      # TLS/SSL settings
+      #tlsProtocols:  # Supported TLS protocols; pinned-image support unverified
+      #  - "TLS12"
+      #  - "TLS13"
+      #tlsAuthMode: ServerAuth  # ServerAuth or ServerClientAuth (mutual auth)
+      #tlsCertLabel: isvgim  # Certificate label from keyfile
+      #tlsFips: false  # Enable FIPS mode for cryptographic operations
+      # Replication and topology (not yet exposed through values)
+      # - Peer replication requires replication-agreement setup
+      # - Multiple backend scaling requires careful initialization order
+      # - See docs/LDAP-TOPOLOGY.md for production topology guidance
   isvdproxy:
     auditlog: false
     group: 1000
@@ -79,6 +185,40 @@ services:
       initialDelaySeconds: 30
       periodSeconds: 10
     user: 1000
+    # We expose IVD proxy configuration options through this section. All values
+    # are commented to preserve chart defaults. The proxy currently has no active
+    # Deployment/Service template; uncomment to design proxy topology.
+    # See docs/PRODUCT-CONFIGURATION-CATALOG.md for the full IBM 11.0.0 schema
+    # reference and failover/consistency semantics.
+    config:
+      # Proxy identity
+      #proxyId: isvd-proxy  # Unique identifier for this proxy instance
+      # LDAP ports (require restart)
+      #ldapPort: 0  # Disable LDAP; use LDAPS instead
+      #ldapsPort: 9636  # LDAPS listener port
+      # License acceptance and material
+      #licenseAcceptance: limited  # "", "limited", "standard", or "enterprise"
+      #licenseKey: null  # License material (never commit actual key)
+      # Routing and consistency
+      #highConsistency: true  # Enforce read/write consistency; pins backend affinity
+      #numPartitions: 1  # Number of suffix partitions
+      # Backend failover and health (not yet fully exposed)
+      # - Backend priority/weighting
+      # - Health check intervals
+      # - Automatic failover behavior
+      # - No-auto-failback enforcement
+      # TLS/SSL settings
+      #tlsProtocols:  # Supported TLS protocols; pinned-image support unverified
+      #  - "TLS12"
+      #  - "TLS13"
+      #tlsAuthMode: ServerAuth  # ServerAuth or ServerClientAuth (mutual auth)
+      #tlsCertLabel: isvgim  # Certificate label from keyfile
+      #tlsFips: false  # Enable FIPS mode for cryptographic operations
+      # Audit logging
+      #auditEnabled: false  # Enable proxy operation audit logging
+      # Note: proxy Deployment/Service are not yet templated; production deployment
+      # requires topology design, backend scaling, and high-consistency routing verification.
+      # See docs/LDAP-TOPOLOGY.md for guidance.
   isvgim:
     config:
       adminUITimeoutSeconds: 1800
@@ -123,6 +263,37 @@ services:
       #startupFailureThreshold: 10
     qmgr: ISVGQueueMgr
     user: app
+    # We expose IBM MQ configuration options through this section. All values
+    # are commented to preserve chart defaults. The MQSC script contains active
+    # queue/channel/security definitions; these values configure the QueueManager
+    # and listener behavior. See docs/PRODUCT-CONFIGURATION-CATALOG.md for the
+    # full IBM 10.0.0.0 schema reference.
+    config:
+      # Queue Manager settings
+      #maxConnections: 999  # Maximum concurrent client connections
+      #maxChannels: 100  # Maximum concurrent channels
+      #maxQueues: 1000  # Maximum number of queues
+      # Listener ports
+      #listenerPort: 1414  # MQ listener port
+      #adminPort: 1415  # Admin port (not exposed; console uses separate port)
+      # TLS/SSL settings
+      #tlsProtocols:  # Supported TLS protocols; pinned-image support unverified
+      #  - "TLSv1.2"
+      #  - "TLSv1.3"
+      #tlsEnabled: true  # Enable TLS/SSL for channels
+      #tlsCipherSpec: ANY_TLS12_OR_HIGHER  # Supported cipher suites
+      #tlsFips: false  # Enable FIPS mode
+      # Logging and audit
+      #auditEnabled: false  # Enable MQ audit logging
+      #logLevel: ERROR  # Log level: ERROR, WARNING, NOTICE, INFO, DEBUG
+      #logMaxFileSize: 100  # Maximum log file size in MB
+      # Security and authentication
+      #authenticationRequired: true  # Require LDAP/file authentication
+      #passwordPolicy: enabled  # Enforce password complexity
+      # Web console configuration
+      #consoleEnabled: true  # Enable admin web console
+      #consolePort: 9444  # Web console port
+      #consoleSecurePort: 9444  # Secure console port
   mqshare:
     group: 1001
     hostname: mqshare
@@ -139,6 +310,37 @@ services:
       #startupFailureThreshold: 10
     qmgr: ISVGQMgrShared
     user: app
+    # We expose IBM MQ configuration options through this section. All values
+    # are commented to preserve chart defaults. The MQSC script contains active
+    # queue/channel/security definitions; these values configure the QueueManager
+    # and listener behavior. See docs/PRODUCT-CONFIGURATION-CATALOG.md for the
+    # full IBM 10.0.0.0 schema reference.
+    config:
+      # Queue Manager settings
+      #maxConnections: 999  # Maximum concurrent client connections
+      #maxChannels: 100  # Maximum concurrent channels
+      #maxQueues: 1000  # Maximum number of queues
+      # Listener ports
+      #listenerPort: 1414  # MQ listener port
+      #adminPort: 1415  # Admin port (not exposed; console uses separate port)
+      # TLS/SSL settings
+      #tlsProtocols:  # Supported TLS protocols; pinned-image support unverified
+      #  - "TLSv1.2"
+      #  - "TLSv1.3"
+      #tlsEnabled: true  # Enable TLS/SSL for channels
+      #tlsCipherSpec: ANY_TLS12_OR_HIGHER  # Supported cipher suites
+      #tlsFips: false  # Enable FIPS mode
+      # Logging and audit
+      #auditEnabled: false  # Enable MQ audit logging
+      #logLevel: ERROR  # Log level: ERROR, WARNING, NOTICE, INFO, DEBUG
+      #logMaxFileSize: 100  # Maximum log file size in MB
+      # Security and authentication
+      #authenticationRequired: true  # Require LDAP/file authentication
+      #passwordPolicy: enabled  # Enforce password complexity
+      # Web console configuration
+      #consoleEnabled: true  # Enable admin web console
+      #consolePort: 9443  # Web console port
+      #consoleSecurePort: 9443  # Secure console port
   postgres:
     group: 999
     dbName: ivig
@@ -147,6 +349,43 @@ services:
       node: 30543
     user: 999
     sharedMemory: 64Mi
+    # We expose PostgreSQL demo configuration as optional overrides for the internal
+    # demo workload only. These settings do not apply to production Aurora.
+    # All values are commented to preserve the chart's default behavior.
+    # Uncomment and modify only when developing/testing the demo PostgreSQL.
+    config:
+      # Connection settings (require restart to apply)
+      #max_connections: 100  # Maximum number of concurrent connections
+      #superuser_reserved_connections: 3  # Reserve connections for superuser
+      # Memory settings (require restart to apply)
+      #shared_buffers: 128MB  # Shared memory buffer pool; typically 1/4 of system RAM
+      #temp_buffers: 8MB  # Per-session temporary buffer pool
+      #max_prepared_transactions: 100  # Maximum concurrent prepared transactions
+      #work_mem: 4MB  # Per-operation sort/hash memory; total = work_mem * max_connections
+      #maintenance_work_mem: 64MB  # Memory for maintenance operations (VACUUM, CREATE INDEX)
+      # WAL settings
+      #max_wal_size: 1GB  # Trigger automatic checkpoint when WAL exceeds this
+      #min_wal_size: 80MB  # Retain minimum WAL between checkpoints
+      #wal_buffers: -1  # In-memory WAL buffer size (-1 = auto, 1/32 of shared_buffers)
+      # Replication settings
+      #max_wal_senders: 5  # Maximum concurrent standby connections
+      #hot_standby: on  # Allow queries on standby servers during recovery
+      # Logging (can be changed without restart)
+      #log_connections: off  # Log successful client connections
+      #log_disconnections: off  # Log client disconnections
+      #log_statement: none  # Log executed statements (all, ddl, mod, none)
+      #log_duration: off  # Log time duration of every statement
+      #log_min_duration_statement: -1  # Log statements exceeding time (ms); -1 disables
+    # Secure SSL/TLS settings for demo (production Aurora manages these)
+    ssl:
+      enabled: true
+      # Certificate and key paths (must be mounted into demo container)
+      #cert_file: /tmp/isvgimdb/pgsql.crt
+      #key_file: /tmp/isvgimdb/pgsql.key
+      #ca_file: null  # Optional CA certificate for client verification
+      # Protocol enforcement
+      #min_protocol_version: TLSv1.2  # Minimum TLS version; set to TLSv1.3 for stronger security
+      #prefer_server_ciphers: on  # Use server's preferred cipher order
   riskengine:
     serviceAccount: ivigrisk
     user: 1001
