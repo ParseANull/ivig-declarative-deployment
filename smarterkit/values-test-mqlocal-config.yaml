@@ -1,0 +1,23 @@
+# Test value overrides for IBM MQ configuration
+# This file demonstrates overrides for both mqlocal and mqshare instances.
+# Use: helm template ivig smarterkit -f smarterkit/values-test-mqlocal-config.yaml
+
+services:
+  mqlocal:
+    config:
+      # Enable MQ logging for troubleshooting
+      LogWriteIntMsg: "YES"
+      LogExternalMsg: "YES"
+      LogConnectionMsg: "YES"
+      # Configure queue manager limits
+      MaxHandles: 500
+      MaxInst: 1024
+      # Tune message buffering
+      BufferPool: 128
+
+  mqshare:
+    config:
+      # Shared MQ instance configuration
+      LogWriteIntMsg: "YES"
+      MaxHandles: 1000
+      MaxInst: 2048
