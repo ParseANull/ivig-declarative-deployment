@@ -175,6 +175,24 @@ services:
       # - Peer replication requires replication-agreement setup
       # - Multiple backend scaling requires careful initialization order
       # - See docs/LDAP-TOPOLOGY.md for production topology guidance
+  isvdseed:
+    # We package seed configuration without an active seed lifecycle operation.
+    # Seed is invoked explicitly through product lifecycle procedures.
+    # We expose IVD seed configuration options through this section. All values
+    # are commented to preserve chart defaults. See docs/PRODUCT-CONFIGURATION-CATALOG.md
+    # for the full IBM 11.0.0 schema reference.
+    config:
+      # Seed administrator credentials (injected from extcreds Secret)
+      #adminPassword: "secret:isvdcred/adminpwd"  # Seed admin pwd; retrieved from Secret
+      # Debug settings
+      #debugStartup: false  # Enable debugging during seed bootstrap
+      #debugRuntime: 0  # Debug level: 0 (disabled) to 65535 (bit mask)
+      # Migration and seeding behavior
+      #migrateSkipIndex: false  # Skip index creation during migration (expert use)
+      #replicaClean: false  # Clean replica data before seeding; schema default
+      # Note: seed lifecycle, replica coordination, and backend initialization order
+      # are not yet templated; production seed procedures require topology design
+      # and verification. See docs/LDAP-TOPOLOGY.md for guidance.
   isvdproxy:
     auditlog: false
     group: 1000
@@ -240,6 +258,75 @@ services:
       iiops: 30402
       node: 30943
       hazelcast: 5701
+    # We expose Liberty server configuration options through this section.
+    # All values are commented to preserve chart defaults and the IBM base XML.
+    # Uncomment and modify to override Liberty behavior via configDropins/overrides.
+    # See docs/LIBERTY-CONFIGURATION.md for the full Open Liberty 26.0.0.6 schema
+    # reference and option constraints.
+    liberty:
+      # HTTP/HTTPS endpoint configuration
+      httpEndpoint:
+        # Endpoint identity
+        #id: defaultHttpEndpoint  # Unique identifier for this endpoint
+        # Ports
+        #httpPort: -1  # HTTP listener port; -1 disables HTTP (requires HTTPS)
+        #httpsPort: 9443  # HTTPS listener port; -1 disables (not recommended)
+        # Hostname and binding
+        #host: "*"  # Bind address: hostname, IP, or "*" for all interfaces
+        # Protocol and tuning
+        #enabled: true  # Enable or disable this endpoint
+        #protocolVersion: "http/1.1"  # HTTP protocol handling (http/1.1 disables HTTP/2)
+        # Error handling
+        #onError: WARN  # Action on startup failure: FAIL, IGNORE, or WARN
+      # HTTP protocol options (applies to httpEndpoint unless overridden)
+      httpOptions:
+        #id: defaultHttpOptions  # Unique identifier
+        # Keep-alive and connection management
+        #keepAliveEnabled: true  # Enable persistent HTTP connections
+        #maxKeepAliveRequests: -1  # Max persistent requests per connection (-1 = unlimited)
+        #persistTimeout: 30s  # Idle timeout for persistent connections
+        # Socket timeouts
+        #readTimeout: 60s  # Read timeout after first read
+        #writeTimeout: 60s  # Timeout for writing response data
+        # Request/header limits
+        #limitFieldSize: 32768  # Max size for URLs, headers, etc. (bytes)
+        #limitNumHeaders: 500  # Max number of incoming headers
+        # HTTP/2 flow control and limits
+        #maxConcurrentStreams: 100  # Max concurrent HTTP/2 streams per connection
+        #maxFrameSize: 57344  # Max HTTP/2 frame payload (bytes)
+        #connectionWindowSize: 65535  # HTTP/2 connection flow-control window (octets)
+        # Security and response manipulation
+        #removeServerHeader: false  # Remove server identification from response headers
+      # HTTP access logging configuration
+      httpAccessLogging:
+        #id: defaultAccessLogging  # Unique identifier
+        #logDirectory: "${server.config.dir}/logs"  # Log directory
+        #maxFileSize: 20  # Max log file size (MB)
+        #maxBackupIndex: 10  # Number of backup files to retain
+        #filePath: "access.log"  # Log file name
+      # SSL/TLS configuration
+      sslOptions:
+        #id: defaultSSLOptions  # Unique identifier
+        #sslProtocol: TLSv1.3  # Minimum TLS protocol version; TLSv1.3 is recommended
+        #enabledCiphers: "TLS_AES_256_GCM_SHA384+TLS_CHACHA20_POLY1305_SHA256+TLS_AES_128_GCM_SHA256"  # Enabled cipher suites
+        #clientAuthentication: false  # Require client certificates (mutual auth)
+        #clientAuthenticationSupported: false  # Support optional client certs
+      # Response compression configuration
+      compression:
+        #id: defaultCompression  # Unique identifier
+        #serverPreferredAlgorithm: gzip  # Compression algorithm: deflate, gzip, zlib, etc.
+        # Compressible content types (can list multiple)
+        #types: "text/*,application/json,application/javascript"
+      # Custom response headers
+      headers:
+        #id: defaultHeaders  # Unique identifier
+        # Examples (uncomment to add):
+        # Strict-Transport-Security and security headers
+        #add: "Strict-Transport-Security: max-age=31536000;includeSubDomains"
+        # X-Content-Type-Options: nosniff prevents MIME-type sniffing
+        #set: "X-Content-Type-Options: nosniff"
+        # X-Frame-Options: DENY prevents clickjacking
+        #set: "X-Frame-Options: DENY"
     probes:
       failureThreshold: 3
       initialDelaySeconds: 60

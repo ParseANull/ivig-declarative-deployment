@@ -1,0 +1,19 @@
+# Test values for IVD Seed configuration overrides
+# This file demonstrates how to uncomment and override IVD seed configuration options
+# Note: Seed is invoked explicitly through product lifecycle procedures
+
+services:
+  isvdseed:
+    config:
+      # Test seed administrator credentials
+      adminPassword: "secret:alternate-secret/seedadminpwd"
+      
+      # Test debug settings
+      debugStartup: true
+      debugRuntime: 2
+      
+      # Test migration settings
+      migrateSkipIndex: false
+      
+      # Test replica seeding
+      replicaClean: true

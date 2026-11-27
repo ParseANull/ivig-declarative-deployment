@@ -1,0 +1,57 @@
+# Test values for Liberty configuration overrides
+# This file demonstrates how to uncomment and override Liberty server configuration options
+# These options are rendered into configDropins/overrides.xml
+
+services:
+  isvgim:
+    liberty:
+      httpEndpoint:
+        # HTTP/HTTPS port configuration
+        httpPort: -1  # Disable HTTP; enforce HTTPS
+        httpsPort: 9443
+        host: "*"
+        enabled: true
+        # Security and failover
+        onError: WARN
+      
+      httpOptions:
+        # Keep-alive and connection management
+        keepAliveEnabled: true
+        maxKeepAliveRequests: -1
+        persistTimeout: 30s
+        # Socket timeouts
+        readTimeout: 60s
+        writeTimeout: 60s
+        # Request/header security limits
+        limitFieldSize: 32768
+        limitNumHeaders: 500
+        # HTTP/2 flow control
+        maxConcurrentStreams: 100
+        maxFrameSize: 57344
+        # Security header
+        removeServerHeader: true
+      
+      httpAccessLogging:
+        logDirectory: "${server.config.dir}/logs"
+        maxFileSize: 20
+        maxBackupIndex: 10
+        filePath: "access.log"
+      
+      sslOptions:
+        # Enforce TLS 1.3
+        sslProtocol: TLSv1.3
+        enabledCiphers: "TLS_AES_256_GCM_SHA384+TLS_CHACHA20_POLY1305_SHA256+TLS_AES_128_GCM_SHA256"
+        clientAuthentication: false
+      
+      compression:
+        serverPreferredAlgorithm: gzip
+        types:
+          - "text/*"
+          - "application/json"
+          - "application/javascript"
+      
+      headers:
+        set:
+          - "Strict-Transport-Security: max-age=31536000;includeSubDomains"
+          - "X-Content-Type-Options: nosniff"
+          - "X-Frame-Options: DENY"
