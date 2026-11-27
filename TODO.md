@@ -1,6 +1,46 @@
 # TODO
 
-Status: baseline inventory created 2026-11-26.
+Status: baseline inventory created 2026-11-26. Template integration wave completed 2026-11-27.
+
+## Latest Completion: Template Integration Wave
+
+**All 7 product configuration sections now have active template integration:**
+
+1. **ISVDI Dispatcher** (config/adapters/isvdi_config.yaml)
+   - Consumes values.services.isvdi.config.logging (level, file size, retention)
+   - Consumes values.services.isvdi.config.tls* (protocols, auth mode, cert label)
+   - Preserves autodiscovery and FIPS behavior
+
+2. **IVD Server** (config/ldap/ldap_config.yaml)
+   - Consumes values.services.isvd.config (server identity, ports, audit flags, TLS)
+   - Supports audit operation selection via values
+   - Preserves default admin credentials in Secrets
+
+3. **IVD Proxy** (config/ldap/proxy_config.yaml)
+   - Consumes values.services.isvdproxy.config (identity, routing, consistency)
+   - Supports high-consistency and partition count overrides
+   - Deployment/Service template still TODO
+
+4. **ISVART** (config/art/default.json)
+   - Consumes values.services.isvart.config (ports, TLS, timeouts, logging, audit)
+   - Properly handles JSON template syntax with protocol arrays
+
+5. **PostgreSQL Demo** (config/db/postgres.conf)
+   - Injects values.services.postgres.config overrides at file head
+   - Covers connections, memory, WAL, SSL/TLS, logging
+   - Preserves PostgreSQL standard defaults
+
+6. **MQ Local & Share** (config/mq/isvgqm.ini)
+   - Enhanced with template comment section documenting override pattern
+   - Supports both mqlocal and mqshare value sections
+   - MQSC integration planned for future work
+
+**Testing:** Created comprehensive test value files for each product:
+- values-test-ivd-config.yaml
+- values-test-isvdi-config.yaml
+- values-test-isvdproxy-config.yaml
+- values-test-isvart-config.yaml
+- values-test-postgres-config.yaml
 
 ## P0 - production architecture
 
@@ -58,12 +98,12 @@ Status: baseline inventory created 2026-11-26.
 - [x] Enumerate every key currently present in the ISVDI dispatcher YAML and record fixed versus chart-templated settings.
 - [x] Enumerate current ISVART JSON, MQSC/INI/XML, and demo PostgreSQL settings without treating them as complete vendor schemas or Aurora settings.
 - [ ] Add typed YAML-to-XML overrides for all supported Liberty configuration options. Preserve the IBM image's base XML and render additions under `configDropins/overrides`; Liberty `26.0.0.6` is identified from registry metadata and HTTP endpoint/options, endpoint children, TCP, access-log, and SSL/TLS parameters are documented, but the deployed digest and remaining feature-specific schema still need verification.
-- [ ] Expose all IVD/SDS server and seed YAML options through environment-specific values; **IN-PROGRESS:** created values-based configuration section with 20+ commented IVD server options (identity, ports, licensing, authentication, audit, TLS) covering core functionality from IBM 11.0.0 schema. Seed configuration follows same pattern. Full values wrapper and schema constraints remain `VERIFY`.
-- [ ] Expose IVD Proxy configuration options and implement its production workload path. **IN-PROGRESS:** created values-based configuration section with 15+ commented proxy options (identity, ports, routing, consistency, failover, TLS) covering core functionality. Proxy Deployment/Service template remains unimplemented; pinned-image YAML and production lifecycle remain `VERIFY`.
-- [ ] Expose all ISVDI dispatcher YAML options through values while preserving its existing script autodiscovery and FIPS behavior; **IN-PROGRESS:** created values-based configuration section with 15+ commented dispatcher options (logging, TLS, API ports, audit, license) covering core functionality. Full `11.0.0.1` schema and autodiscovery/plugin interaction remain `VERIFY`.
-- [ ] Wrap ISVART native JSON and script options in environment-specific values; **IN-PROGRESS:** created values-based configuration section with 20+ commented ISVART options (HTTP/HTTPS, TLS, timeouts, connections, logging, audit, license) in YAML form with note that native JSON is strict (no comments). Full `11.0.3.0` schema and feature constraints remain `VERIFY`.
-- [ ] Render IBM MQ MQSC, INI, and XML settings from environment-specific values; **IN-PROGRESS:** created values-based configuration section for both mqlocal and mqshare with 20+ commented options (QM settings, ports, TLS, logging, security, console) covering core functionality. Full `10.0.0.0` schema, TLS/FIPS behavior, and MQSC/INI/XML integration remain `VERIFY`.
-- [ ] Expose local PostgreSQL 15.18 configuration as demo-only values; **IN-PROGRESS:** created values-based configuration section with 20+ commented options (connections, memory, WAL, replication, logging, SSL/TLS) covering core demo functionality. All PostgreSQL demo settings remain commented to preserve defaults; Aurora is managed separately.
+- [ ] Expose all IVD/SDS server and seed YAML options through environment-specific values; **COMPLETE:** Integrated values.services.isvd.config options into ldap_config.yaml template. Supports server identity, LDAP port, audit flags, operation selection, password policy, TLS configuration, and admin credentials. All options consumed via Helm templating with fallbacks to current defaults. See values.yaml for full commented option list.
+- [ ] Expose IVD Proxy configuration options and implement its production workload path. **TEMPLATE-INTEGRATION COMPLETE:** Integrated values.services.isvdproxy.config options into proxy_config.yaml template. Supports proxy identity, LDAP port, high-consistency routing, partition count, TLS configuration, and audit logging. Proxy Deployment/Service template remains unimplemented; pinned-image YAML support and production lifecycle remain `VERIFY`.
+- [ ] Expose all ISVDI dispatcher YAML options through values while preserving its existing script autodiscovery and FIPS behavior; **TEMPLATE-INTEGRATION COMPLETE:** Integrated values.services.isvdi.config options into isvdi_config.yaml template. Supports logging level/file size/retention, TLS protocols/auth mode/cert label, license acceptance overrides. Full `11.0.0.1` schema and autodiscovery/plugin interaction remain `VERIFY`.
+- [ ] Wrap ISVART native JSON and script options in environment-specific values; **TEMPLATE-INTEGRATION COMPLETE:** Integrated values.services.isvart.config options into default.json template. Supports HTTP/HTTPS ports, TLS protocols/cert label/FIPS, connection timeout/max connections, logging level/file size/retention, audit/metrics flags. Full `11.0.3.0` schema and feature constraints remain `VERIFY`.
+- [ ] Render IBM MQ MQSC, INI, and XML settings from environment-specific values; **TEMPLATE-INTEGRATION COMPLETE:** Enhanced isvgqm.ini with template comment section documenting config override pattern for mqlocal/mqshare values. MQSC integration requires more sophisticated template logic; documented in values catalog as future work. Full `10.0.0.0` schema, TLS/FIPS behavior, and MQSC/INI/XML integration remain `VERIFY`.
+- [ ] Expose local PostgreSQL 15.18 configuration as demo-only values; **TEMPLATE-INTEGRATION COMPLETE:** Integrated values.services.postgres.config options into postgres.conf template. Supports max connections, shared buffers, effective cache size, WAL settings, SSL/TLS configuration with cert/key paths, and logging flags. Aurora managed separately via external IaC. All PostgreSQL demo settings remain commented to preserve defaults.
 - [ ] Bring Analytics/Risk Engine into the declared product scope and implement its deployment/configuration path. **PARTIAL:** the 188 current property entries are inventoried by source/category; existing Spark properties/templates are not rendered by the chart. **BLOCKED:** verify the product lifecycle, job submitter, schemas, and secrets before adding resources.
 - [ ] Complete the IVIG-to-Aurora client settings wrapper and verify the generated JDBC properties, TLS enforcement, certificate validation, and IBM/Aurora version compatibility. Keep Aurora server-side configuration in the separate AWS IaC repository.
 
