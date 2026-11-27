@@ -44,7 +44,7 @@
   
   <!-- Mobile Layout -->
   <g id="mobile">
-    <text x="50" y="600" font-size="16" font-weight="bold" fill="#161616">Mobile (< 768px)</text>
+    <text x="50" y="600" font-size="16" font-weight="bold" fill="#161616">Mobile (&lt; 768px)</text>
     
     <!-- Mobile phone outline -->
     <rect x="50" y="620" width="200" height="320" rx="8" fill="#000" stroke="#333" stroke-width="2"/>
