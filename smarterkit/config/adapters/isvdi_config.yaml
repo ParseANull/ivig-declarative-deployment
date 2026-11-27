@@ -8,27 +8,54 @@
 
 general:
   logging:
+    {{- if .Values.services.isvdi.config.logging }}
+    {{- with .Values.services.isvdi.config.logging }}
+    root-level: "{{ .level | lower }}"
+    {{- if .maxFileSize }}
+    max-file-size: {{ .maxFileSize }}
+    {{- end }}
+    {{- if .maxFiles }}
+    max-files: {{ .maxFiles }}
+    {{- end }}
+    {{- end }}
+    {{- else }}
     root-level: "info"
+    {{- end }}
     # Accepted log levels: trace, debug, info, warn, error, fatal
-    # Examples (not active):
-    #   root-level: "debug"      # More detailed logging for diagnostics
-    #   root-level: "error"      # Only error messages
     json-logging: false
     # Set to true to output dispatcher logs in JSON format for structured log aggregation
   ssl:
     fips: {{ .Values.fips }}
+    {{- if .Values.services.isvdi.config.tlsProtocols }}
+    protocols:
+      {{- range .Values.services.isvdi.config.tlsProtocols }}
+      - "{{ . }}"
+      {{- end }}
+    {{- else }}
     protocols:
       - "TLS12"
       - "TLS13"
+    {{- end }}
     # Supported protocols: TLS12, TLS13 (and historically TLS10, TLS11, SSLV3 in some versions)
     # Pinned-image protocol support remains unverified
-    # auth options (not currently exposed):
-    #   auth: "ServerAuth"              # Mutual authentication mode; also "ServerClientAuth"
-    # cert-label (not currently exposed):
-    #   cert-label: "dispatcher-cert"   # Certificate label to select from key material
+    {{- if .Values.services.isvdi.config.tlsAuthMode }}
+    auth: "{{ .Values.services.isvdi.config.tlsAuthMode }}"
+    # Mutual authentication mode; also "ServerClientAuth"
+    {{- end }}
+    {{- if .Values.services.isvdi.config.tlsCertLabel }}
+    cert-label: "{{ .Values.services.isvdi.config.tlsCertLabel }}"
+    # Certificate label to select from key material
+    {{- end }}
+    {{- if .Values.services.isvdi.config.tlsFips }}
+    # Note: FIPS mode is controlled by global .Values.fips; fips flag here is redundant
+    {{- end }}
   license:
     accept: {{ .Values.general.license.accepted }}
     key: {{ .Values.general.license.isvdiKey }}
+    {{- if .Values.services.isvdi.config.licenseAcceptance }}
+    # Note: values.services.isvdi.config.licenseAcceptance differs from general.license.accepted
+    # Keeping general.license.accepted as source of truth
+    {{- end }}
   # Additional general options (not currently exposed through values):
   # admin:
   #   dn: "cn=admin,dc=example,dc=com"

@@ -5,94 +5,155 @@
 # Full configuration reference: docs/PRODUCT-CONFIGURATION-CATALOG.md#ivd-server-keys-present-in-the-chart
 
 general:
+  {{- if .Values.services.isvd.config.serverId }}
+  id: {{ .Values.services.isvd.config.serverId }}
+  {{- else }}
   id: isvd-replica-1
+  {{- end }}
   # Server identifier; must be unique across replication topology
-  # Examples (not active):
-  #   id: isvd-primary
-  #   id: isvd-replica-2
   ports:
+    {{- if .Values.services.isvd.config.ldapPort }}
+    ldap: {{ .Values.services.isvd.config.ldapPort }}
+    {{- else }}
     ldap: 0
+    {{- end }}
     # LDAP listener port; 0 disables LDAP (this is typical; use LDAPS instead)
-    # Examples (not active):
-    #   ldap: 389        # Standard LDAP port; requires root/CAP_NET_BIND_SERVICE
-    #   ldap: 1389       # Non-privileged LDAP port
     ldaps: {{ .Values.services.isvd.ports.ldaps }}
     # LDAPS (LDAP over TLS) listener port
   license:
     accept: {{ .Values.general.license.accepted | ternary "limited" "" }}
     # Accepts product license: "", "limited", "standard", or "enterprise"
-    # Empty string when license acceptance is false does not match the documented schema enum
     key: {{ .Values.general.license.ldapKey }}
     # License material; never include the actual key in documentation
   admin:
+    {{- if .Values.services.isvd.config.adminDN }}
+    dn: {{ .Values.services.isvd.config.adminDN }}
+    {{- else }}
     dn: "secret:isvdcred/admindn"
+    {{- end }}
     # Directory administrator DN; schema default is "cn=root"
-    # Examples (not active):
-    #   dn: "cn=directory-admin,o=company"
-    #   dn: "secret:alternate-secret/admindn"
+    {{- if .Values.services.isvd.config.adminPassword }}
+    pwd: {{ .Values.services.isvd.config.adminPassword }}
+    {{- else }}
     pwd: "secret:isvdcred/adminpwd"
+    {{- end }}
     # Administrator password; retrieved from the referenced Secret
   audit:
-    enabled: {{ .Values.services.isvd.auditlog }}
+    enabled: {{ .Values.services.isvd.config.auditEnabled | default .Values.services.isvd.auditlog | lower }}
     # Enables directory operation audit logging
+    {{- if .Values.services.isvd.config.auditToFile }}
+    log-to-file: {{ .Values.services.isvd.config.auditToFile | lower }}
+    {{- else }}
     log-to-file: false
+    {{- end }}
     # Routes audit logs to a file (true) or internal buffer (false)
+    {{- if .Values.services.isvd.config.auditJsonFormat }}
+    json-format: {{ .Values.services.isvd.config.auditJsonFormat | lower }}
+    {{- else }}
     json-format: true
+    {{- end }}
     # Formats audit events as JSON (true) or text (false)
-    # Additional audit options (not currently exposed):
-    # failure-only: true          # Log only failed operations (schema default)
-    # pta-bind-info: true         # Include PTA bind information (schema default)
-    # group-eval: false           # Group-evaluation events
-    # groups-control: false       # Groups-control events
-    # performance: false          # Performance events
-    # Operation logging flags (note: schema defaults differ; current chart overrides them):
     group-eval: false
     failure-only: false
     groups-control: false
     performance: false
     pta-bind-info: false
+    {{- if .Values.services.isvd.config.auditOperations }}
+    operation:
+      {{- if .Values.services.isvd.config.auditOperations.add }}
+      add: {{ .Values.services.isvd.config.auditOperations.add | lower }}
+      {{- else }}
+      add: true
+      {{- end }}
+      {{- if .Values.services.isvd.config.auditOperations.bind }}
+      bind: {{ .Values.services.isvd.config.auditOperations.bind | lower }}
+      {{- else }}
+      bind: true
+      {{- end }}
+      {{- if .Values.services.isvd.config.auditOperations.compare }}
+      compare: {{ .Values.services.isvd.config.auditOperations.compare | lower }}
+      {{- else }}
+      compare: true
+      {{- end }}
+      {{- if .Values.services.isvd.config.auditOperations.delete }}
+      delete: {{ .Values.services.isvd.config.auditOperations.delete | lower }}
+      {{- else }}
+      delete: true
+      {{- end }}
+      {{- if .Values.services.isvd.config.auditOperations.extendedOp }}
+      extended-op: {{ .Values.services.isvd.config.auditOperations.extendedOp | lower }}
+      {{- else }}
+      extended-op: true
+      {{- end }}
+      extended-op-event: true
+      {{- if .Values.services.isvd.config.auditOperations.modify }}
+      modify: {{ .Values.services.isvd.config.auditOperations.modify | lower }}
+      {{- else }}
+      modify: true
+      {{- end }}
+      {{- if .Values.services.isvd.config.auditOperations.modifyDn }}
+      modify-dn: {{ .Values.services.isvd.config.auditOperations.modifyDn | lower }}
+      {{- else }}
+      modify-dn: true
+      {{- end }}
+      {{- if .Values.services.isvd.config.auditOperations.search }}
+      search: {{ .Values.services.isvd.config.auditOperations.search | lower }}
+      {{- else }}
+      search: true
+      {{- end }}
+      {{- if .Values.services.isvd.config.auditOperations.unbind }}
+      unbind: {{ .Values.services.isvd.config.auditOperations.unbind | lower }}
+      {{- else }}
+      unbind: true
+      {{- end }}
+    {{- else }}
     operation:
       add: true
-      # Log add-operation events (schema default is false)
       bind: true
-      # Log bind-operation events (schema default is true)
       compare: true
-      # Log compare-operation events (schema default is false)
       delete: true
-      # Log delete-operation events (schema default is false)
       extended-op: true
-      # Log extended-operation events (schema default is false)
       extended-op-event: true
-      # Log extended-operation-event events (schema default is false)
       modify: true
-      # Log modify-operation events (schema default is false)
       modify-dn: true
-      # Log modify-DN-operation events (schema default is false)
       search: true
-      # Log search-operation events (schema default is false)
       unbind: true
-      # Log unbind-operation events (schema default is true)
+    {{- end }}
+  {{- if .Values.services.isvd.config.passwordPolicyEnabled }}
+  pwd-policy:
+    enabled: {{ .Values.services.isvd.config.passwordPolicyEnabled | lower }}
+    # Enable IBM administrative password policy
+  {{- else }}
   pwd-policy:
     enabled: false
     # Enable IBM administrative password policy (schema default is true)
-    # Set to true to enforce password complexity, lifetime, and other policies
+  {{- end }}
   ssl:
     fips: {{ .Values.fips }}
     # Enables FIPS mode for cryptographic operations
+    {{- if .Values.services.isvd.config.tlsProtocols }}
+    protocols:
+      {{- range .Values.services.isvd.config.tlsProtocols }}
+      - "{{ . }}"
+      {{- end }}
+    {{- else }}
     protocols:
       - "TLS12"
       - "TLS13"
+    {{- end }}
     # Supported TLS protocols; schema also lists TLS10, TLS11, SSLV3
-    # Examples (not active):
-    #   - "TLS13"              # TLS 1.3 only (most restrictive)
-    #   - "TLS12"
-    #   - "TLS11"              # Include legacy TLS 1.1 (not recommended)
     # Pinned-image protocol support remains unverified
+    {{- if .Values.services.isvd.config.tlsAuthMode }}
+    auth: {{ .Values.services.isvd.config.tlsAuthMode }}
+    {{- else }}
     auth: ServerAuth
+    {{- end }}
     # TLS authentication mode: ServerAuth or ServerClientAuth
-    # ServerAuth: server authenticates to client
-    # ServerClientAuth: mutual authentication
+    {{- if .Values.services.isvd.config.tlsCertLabel }}
+    cert-label: {{ .Values.services.isvd.config.tlsCertLabel }}
+    {{- else }}
     cert-label: isvgim
+    {{- end }}
     # Certificate label to select from configured key material (must exist in keyfile)
   key-stash: B64:GAAAAHM1Q2lqMCtLYVppZUhOemprZi9XSGc9PThOcHIiXmA9RlB0Rji/nsd3MpTYvRzUn5joE804v57HdzKU2L0c1J+Y6BPNnceUEUr3I0I4v57HdzKU2L0c1J+Y6BPNnceUEUr3I0I/+VsYL0fIEQ==
   # Base64-encoded key stash (may be prefixed with "B64:"); never disclose the actual material
