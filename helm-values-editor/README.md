@@ -1,275 +1,93 @@
-# Helm Values Editor - Initial Scaffolding
+# Helm values editor
 
-An interactive web-based visual editor for managing IVIG Helm chart values across multiple environments with architectural diagram visualization, light/dark theming, and real-time YAML generation.
+A local React and Carbon interface for editing IVIG Helm environment overrides.
+The architecture uses vertical D3 and SVG swimlanes; Integration and Messaging
+are separate tiers, with RMI and Standalone partitions under Integration.
+Selected components are linked to verified chart values in the right-hand YAML
+panel. The chart exposes an RMI dispatcher service; the Standalone endpoint is
+unmapped and shown as unverified, not as a deployment toggle. Scroll the
+diagram horizontally when the available width cannot display all tiers.
 
-## Quick Start
+## Run
 
-### Installation
-
-```bash
+```powershell
 cd helm-values-editor
 npm install
-```
-
-### Development
-
-```bash
-# Start development server (with auto-reload via nodemon)
-npm run dev
-
-# Or run directly
+npm run build
 npm start
 ```
 
-The editor will be available at `http://localhost:3000`
+Open <http://localhost:3000>. The server defaults to localhost and reads the
+chart in `../smarterkit`; `HOST`, `PORT` and `HELM_CHART_PATH` can be set for
+local testing. Rebuild the frontend after changing its source.
 
-### Environment Configuration
+## Workflow
 
-Copy `.env.example` to `.env` and customize:
+1. Select an environment and inspect the diagram. Gray indicates that a
+   component is not deployed by the chart or has not been mapped; an external
+   component may still be required.
+2. Select Minimal or High Availability to review a proposed application pod
+   count and directory topology target. Apply it only to the draft, or cancel.
+   Minimal illustrates one directory backend; HA starts with two. Select the
+   directory to adjust the HA target (2–6) and enable an optional reporting
+   proxy target. The plus on the last directory node also adds an HA target;
+   plus controls on IVIG and enabled Directory Integrator nodes update their
+   verified workload replica values in the unsaved YAML draft. Reporting
+   illustrates preference for non-operational healthy
+   backends and fallback to the operational backend; actual roles may change.
+   These targets are stored separately per environment in browser local storage,
+   not in Helm YAML, and are not deployed. The profile resets to Minimal on
+   reload; the saved HA count and reporting preference remain. This is not an HA
+   guarantee: replication, proxy behavior, database availability, and TLS need
+   independent verification. Previously saved targets above six remain visible
+   and can be reduced, but cannot be increased.
+3. Select a component to edit its verified fields. Diagram on/off controls also
+   update the draft. The panel shows whether each field comes from chart defaults,
+   product configuration, or the environment override. Raw YAML is available
+   separately; unmapped values remain in the override. The Directory Integrator
+   object-port field affects its pod declaration and the chart's startup script;
+   endpoint connectivity remains unverified. The chart accepts a null ISVDI
+   configuration map when rendering the adapter ConfigMap.
+4. Review the current and proposed override before saving. Saving writes only
+   the selected environment file and does not deploy anything. External file
+   changes are rejected; reload before retrying. Do not put credentials in YAML;
+   use existing Kubernetes Secret or external-secret mechanisms.
 
-```bash
-cp .env.example .env
-```
+The operational IVD proxy is required even if it is not deployed by this
+chart. The repository has proxy templates, but enabling them with the current
+chart defaults fails rendering because proxy settings are absent. The editor
+therefore does not offer a proxy toggle; production routing, replication,
+and failover behavior still require verification. Production database
+infrastructure remains external to this chart and repository.
+The chart currently renders one fixed directory backend when local LDAP is
+enabled; it does not implement the illustrated multi-backend lifecycle or the
+reporting proxy.
 
-**Configuration Variables**:
-- `NODE_ENV` - Set to `development` or `production`
-- `PORT` - Server port (default: 3000)
-- `HOST` - Server host (default: localhost)
-- `HELM_CHART_PATH` - Path to smarterkit Helm chart (default: `../smarterkit`)
-- `LOG_LEVEL` - Logging level (default: `debug`)
+## Test
 
-## Architecture
-
-### Backend (Node.js + Express)
-- REST API for file I/O on `values-*.yaml` files
-- Schema validation against product configuration catalog
-- Multi-environment support (dev/test/prod)
-- Automatic backup of files before writing
-
-**Key Endpoints**:
-- `GET /api/environments` - List available environments
-- `GET /api/values/:env` - Load values for environment
-- `POST /api/values/:env` - Save values for environment
-- `GET /api/products` - Product metadata and relationships
-- `POST /api/validate` - Validate values against schema
-
-### Frontend (Vanilla JavaScript + CDN)
-- **UI**: Carbon Design System CSS (CDN)
-- **Diagram**: Cytoscape.js for architecture visualization
-- **Theming**: Light/dark mode via CSS custom properties
-- **SPA**: Single-page application with no build pipeline
-
-**Main Modules**:
-- `app.js` - Application orchestrator
-- `diagram.js` - Cytoscape diagram rendering
-- `editor.js` - Product value editor modal
-- `api.js` - REST API client wrapper
-- `theme.js` - Light/dark theme management
-
-### Styling
-- `styles/theme.css` - Light/dark theme variables
-- `styles/layout.css` - Grid, flexbox, responsive layout
-- `styles/components.css` - Component styling and overrides
-
-## Features (MVP Phase 1)
-
-### ✅ Implemented
-- [x] Express server with file I/O for `values-*.yaml`
-- [x] HTML SPA with Carbon Design System CDN
-- [x] Cytoscape diagram (7 IVIG products + dependencies)
-- [x] Product selection from sidebar or diagram
-- [x] Modal editor for value editing
-- [x] Light/dark theme toggle with localStorage persistence
-- [x] Basic validation (type checking, required fields)
-- [x] YAML preview in editor
-- [x] Save changes to disk
-- [x] Error handling and notifications
-- [x] Environment selector (dev/test/prod)
-
-### 🔄 In Progress
-- [ ] Diagram node styling by configuration state
-- [ ] Advanced validation with custom rules
-- [ ] Export YAML and diagrams
-
-### 📋 Planned (Phase 2+)
-- [ ] Diff/promotion workflow (dev→test→prod)
-- [ ] Git integration (commit changes, view history)
-- [ ] Comparison view (side-by-side environments)
-- [ ] Undo/redo for editing session
-- [ ] Audit log (who changed what, when)
-- [ ] Multi-user mode (authentication + RBAC)
-- [ ] Advanced diagram interactions (dragging, collapsing)
-
-## Project Structure
-
-```
-helm-values-editor/
-├── DESIGN.md                      # Architecture and design document
-├── server.js                      # Express API server
-├── package.json                   # Dependencies
-├── .env.example                   # Configuration template
-├── .gitignore                     # Git ignore rules
-├── public/                        # Frontend SPA assets
-│   ├── index.html                # Main HTML entry point
-│   ├── styles/
-│   │   ├── theme.css             # Light/dark theme
-│   │   ├── layout.css            # Responsive layout
-│   │   └── components.css        # Component styling
-│   ├── js/
-│   │   ├── app.js                # Application orchestrator
-│   │   ├── diagram.js            # Diagram rendering
-│   │   ├── editor.js             # Editor modal
-│   │   ├── api.js                # API client
-│   │   └── theme.js              # Theme management
-│   └── images/                   # SVG icons, logos
-├── schemas/                       # JSON schemas
-│   ├── product-config.json       # Product configuration schema
-│   └── helm-values.json          # Helm values schema
-├── docs/
-│   ├── EDITOR-GUIDE.md           # User documentation
-│   ├── API.md                    # REST API reference
-│   ├── ARCHITECTURE.md           # Technical details
-│   └── DEVELOPMENT.md            # Development guide
-└── tests/
-    ├── api.test.js               # Express endpoint tests
-    └── schema.test.js            # Schema validation tests
-```
-
-## Diagram Visualization
-
-The architecture diagram shows 7 IVIG products:
-
-1. **IVIG / Liberty** (Compute) 🖥️ - Identity and Access Management
-2. **IVD Server** (Directory) 📂 - LDAP Directory Storage
-3. **IVD Proxy** (Directory) 🌐 - LDAP Access Control
-4. **ISVDI** (Integration) 🔄 - Directory Integrator
-5. **ISVART** (Integration) ✅ - Access Request & Approval
-6. **Aurora PostgreSQL** (Storage) 🗄️ - Relational Database
-7. **MQ** (Messaging) 📨 - Message Queue
-
-**Color Coding**:
-- Blue = Compute (IVIG)
-- Purple = Directory (IVD)
-- Orange = Integration (ISVDI, ISVART)
-- Green = Storage (PostgreSQL)
-- Dark Green = Messaging (MQ)
-
-**Interactions**:
-- **Click node** → Open editor modal for that product
-- **Click diagram** → Deselect node
-- **Hover node** → Highlight dependencies
-- **Zoom/Pan** → Mouse wheel + drag
-
-## Configuration Workflow
-
-1. **Select Environment**: dev/test/prod dropdown at top
-2. **Click Product**: Select from sidebar list or diagram
-3. **Edit Values**: Form opens in modal with real-time YAML preview
-4. **Validate**: Errors shown if values don't meet constraints
-5. **Save**: Click "Save Changes" to write to disk
-6. **Export**: Download YAML or diagram as PNG
-
-## Validation Rules
-
-Environment-specific constraints:
-- **Dev**: Minimal requirements (1 replica, low resources)
-- **Test**: Medium requirements (2 replicas, standard resources)
-- **Prod**: Strict requirements (3+ replicas, high availability, TLS enabled)
-
-Product dependencies:
-- IVIG requires: IVD, PostgreSQL, MQ
-- ISVDI requires: IVD, PostgreSQL, MQ
-- ISVART requires: PostgreSQL
-- IVD Proxy requires: IVD Server
-
-## Security
-
-**Current (MVP)**:
-- File I/O on local disk only
-- No authentication (single-user, local development)
-- No secrets in edited values
-- No network exposure (localhost only)
-
-**Future (Phase 2+)**:
-- OAuth2 authentication
-- Role-based access control (RBAC)
-- Audit logging
-- TLS for network communication
-- Secret management integration
-
-## Development
-
-### Running Tests
-
-```bash
-npm test
-```
-
-### Building & Deployment (Phase 2+)
-
-```bash
-# Production build (future)
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m playwright install chromium
 npm run build
-
-# Docker deployment (future)
-docker build -t helm-values-editor .
-docker run -p 3000:3000 -v $(pwd)/smarterkit:/app/smarterkit helm-values-editor
+$env:PYTHONDONTWRITEBYTECODE = '1'
+.\.venv\Scripts\python.exe -m pytest tests ..\scripts\tests\test_isvdi_render.py --html=test-reports\results.html --self-contained-html --screenshots-dir=test-reports\screenshots
 ```
 
-## Documentation
+Open `test-reports/results.html` for test results and
+`test-reports/screenshots/index.html` for screenshots of passing browser tests.
+Screenshot capture is limited to the isolated editor fixtures, which contain
+synthetic values; do not use this evidence mechanism with real secrets.
+The tests copy the real chart without environment values into a temporary
+directory, save synthetic overrides there, and run Helm locally. Directory
+rendering tests supply synthetic missing maps and audit values; they do not
+prove that the default LDAP configuration renders. They check a documented
+subset of IBM IVD 11.0.0 configuration constraints, not full schema conformance
+or pinned-image/runtime compatibility. No cluster is deployed.
+The diagram-gallery tests also use the isolated editor fixture.
 
-- [DESIGN.md](./DESIGN.md) - Architecture, tech stack, phases
-- [docs/EDITOR-GUIDE.md](./docs/EDITOR-GUIDE.md) - User guide (TBD)
-- [docs/API.md](./docs/API.md) - REST API reference (TBD)
-- [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) - Development guide (TBD)
+## Limitations
 
-## Contributing
-
-This is an internal IVIG tool. Contributions follow the main project's CONTRIBUTING guidelines.
-
-## Related Documentation
-
-- [../ARCHITECTURE.md](../ARCHITECTURE.md) - IVIG project architecture
-- [../docs/PRODUCT-CONFIGURATION-CATALOG.md](../docs/PRODUCT-CONFIGURATION-CATALOG.md) - Configuration reference
-- [../docs/HELM-VALUES-REFERENCE.md](../docs/HELM-VALUES-REFERENCE.md) - Helm parameters
-
-## Troubleshooting
-
-### "No environments found" error
-
-The editor expects `values-dev.yaml`, `values-test.yaml`, and/or `values-prod.yaml` in `smarterkit/values/`.
-
-Check:
-```bash
-ls -la ../smarterkit/values/values-*.yaml
-```
-
-If missing, create empty files:
-```bash
-touch ../smarterkit/values/values-dev.yaml
-touch ../smarterkit/values/values-test.yaml
-touch ../smarterkit/values/values-prod.yaml
-```
-
-### Port already in use
-
-Change the port in `.env`:
-```bash
-PORT=3001
-```
-
-### Diagram not loading
-
-Open browser console (F12) and check for errors. Verify Cytoscape CDN is loading:
-```javascript
-console.log(cytoscape) // Should not be undefined
-```
-
-### Theme not persisting
-
-Check localStorage is enabled in browser. Some browsers restrict localStorage in private/incognito mode.
-
-## License
-
-Apache 2.0 (same as main IVIG project)
-
+The editor exposes only a small, verified subset of values. Other fields are
+preserved but are not claimed to be wired into Helm. Existing prototype keys
+such as `ivig.replicas` may not correspond to chart consumers. This is a local,
+single-user tool, not a production deployment or secret-management service.

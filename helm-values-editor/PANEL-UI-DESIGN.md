@@ -1,5 +1,7 @@
 # Helm Values Editor - Configuration Panel UI Enhancements
 
+> Historical prototype design; see [README.md](./README.md) for the current editor.
+
 ## Summary
 
 Transformed the Helm Values Editor with a professional side panel design featuring:

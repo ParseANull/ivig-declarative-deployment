@@ -1,5 +1,7 @@
 # Helm Values Editor Feature Branch - Implementation Summary
 
+> Historical prototype summary; see [README.md](./README.md) for the current editor.
+
 **Date**: 2026-11-28  
 **Branch**: `feature/helm-values-editor`  
 **Commits**: 2 commits (17bde07, 60113e9)  

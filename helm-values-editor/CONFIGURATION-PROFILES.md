@@ -1,5 +1,8 @@
 # Configuration Profiles - Minimal vs High Availability
 
+> Historical prototype document. Its field lists and completeness claims are
+> not verified chart requirements; see [README.md](./README.md).
+
 The Helm Values Editor supports two deployment configuration profiles that determine what fields are required and how "complete" a configuration is.
 
 ## Profile Types

@@ -1,5 +1,14 @@
 # Lessons
 
+## UI-to-Helm evidence
+
+- Helm's `--show-only` still evaluates other templates, so isolated render
+  tests must document any synthetic values needed to bypass unrelated chart
+  defaults. A successful render with those values is not proof that the
+  defaults or a live deployment work.
+- Directory topology illustrations must be tested separately from rendered
+  Kubernetes replica counts and IBM replication lifecycle behavior.
+
 ## 2026-11-27 - configuration options exposure through Helm values
 
 - Helm values sections can expose native product configuration options in a discoverable, commented form without changing deployment behavior. All options are commented to preserve defaults; users uncomment and modify to override product-native settings.

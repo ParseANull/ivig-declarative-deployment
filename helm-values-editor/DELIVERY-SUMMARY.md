@@ -1,5 +1,8 @@
 # Helm Values Editor - Complete Delivery Summary
 
+> Historical prototype summary. Its completion and production claims are not
+> verified; see [README.md](./README.md) for the current editor.
+
 **Status**: Feature Complete  
 **Branch**: `feature/helm-values-editor`  
 **Last Updated**: 2026-11-28  

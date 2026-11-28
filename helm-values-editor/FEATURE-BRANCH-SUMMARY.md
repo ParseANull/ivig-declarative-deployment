@@ -1,5 +1,7 @@
 # Helm Values Editor - Feature Branch Summary
 
+> Historical prototype summary; see [README.md](./README.md) for the current editor.
+
 **Branch**: `feature/helm-values-editor`
 
 **Commit**: 17bde07 (Initial scaffolding)

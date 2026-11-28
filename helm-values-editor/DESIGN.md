@@ -1,5 +1,7 @@
 # Helm Values Editor - Design Document
 
+> Historical prototype design; see [README.md](./README.md) for the current editor.
+
 **Purpose**: A Node.js-based interactive visual editor for managing IVIG Helm chart values across multiple environments (dev, test, prod) with architectural diagram visualization, light/dark theming, and real-time YAML generation.
 
 **Target Users**: Platform engineers, Kubernetes administrators, SREs familiar with IVIG deployment.

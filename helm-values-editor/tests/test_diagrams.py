@@ -4,24 +4,18 @@ Tests vector graphics rendering, page layout, and design specifications
 """
 
 import pytest
-from playwright.sync_api import sync_playwright
 
-BASE_URL = "http://localhost:3000"
+BASE_URL = None
 
 
 class TestDiagramsGallery:
     """Test suite for diagrams gallery page"""
     
     @pytest.fixture(autouse=True)
-    def setup(self):
-        """Setup test with Playwright"""
-        self.playwright = sync_playwright().start()
-        self.browser = self.playwright.chromium.launch()
-        self.page = self.browser.new_page()
-        yield
-        self.page.close()
-        self.browser.close()
-        self.playwright.stop()
+    def setup(self, editor, monkeypatch):
+        """Use the same isolated editor as the other browser tests."""
+        self.page = editor[0]
+        monkeypatch.setitem(globals(), "BASE_URL", editor[1])
     
     def test_diagrams_page_title(self):
         """Test that diagrams page loads with correct title"""
@@ -215,15 +209,10 @@ class TestDiagramsIntegration:
     """Integration tests for diagrams with main editor"""
     
     @pytest.fixture(autouse=True)
-    def setup(self):
-        """Setup test with Playwright"""
-        self.playwright = sync_playwright().start()
-        self.browser = self.playwright.chromium.launch()
-        self.page = self.browser.new_page()
-        yield
-        self.page.close()
-        self.browser.close()
-        self.playwright.stop()
+    def setup(self, editor, monkeypatch):
+        """Use the same isolated editor as the other browser tests."""
+        self.page = editor[0]
+        monkeypatch.setitem(globals(), "BASE_URL", editor[1])
     
     def test_main_page_has_diagrams_link(self):
         """Test that main editor page links to diagrams"""
@@ -267,15 +256,10 @@ class TestDiagramsAccessibility:
     """Accessibility tests for diagrams"""
     
     @pytest.fixture(autouse=True)
-    def setup(self):
-        """Setup test with Playwright"""
-        self.playwright = sync_playwright().start()
-        self.browser = self.playwright.chromium.launch()
-        self.page = self.browser.new_page()
-        yield
-        self.page.close()
-        self.browser.close()
-        self.playwright.stop()
+    def setup(self, editor, monkeypatch):
+        """Use the same isolated editor as the other browser tests."""
+        self.page = editor[0]
+        monkeypatch.setitem(globals(), "BASE_URL", editor[1])
     
     def test_page_has_accessible_headings(self):
         """Test that page has semantic heading structure"""

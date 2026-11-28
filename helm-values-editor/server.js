@@ -14,6 +14,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 import yaml from 'js-yaml';
+import { workspaceRouter } from './workspace.js';
 
 // Load environment configuration
 dotenv.config();
@@ -28,7 +29,9 @@ const VALUES_PATH = path.join(CHART_PATH, 'values');
 
 // Middleware
 app.use(express.json({ limit: '10mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'dist')));
+app.use(express.static(path.join(__dirname, 'public'), { index: false }));
+app.use('/api/workspaces', workspaceRouter(CHART_PATH));
 
 // Logging helper
 const log = (level, msg) => console.log(`[${level}] ${new Date().toISOString()} - ${msg}`);
@@ -69,6 +72,9 @@ app.get('/api/environments', (req, res) => {
 app.get('/api/values/:env', (req, res) => {
   try {
     const { env } = req.params;
+    if (!['dev', 'test', 'prod'].includes(env)) {
+      return res.status(400).json({ error: 'Unknown environment' });
+    }
     const filePath = path.join(CHART_PATH, 'values', `values-${env}.yaml`);
     
     if (!fs.existsSync(filePath)) {
@@ -91,47 +97,7 @@ app.get('/api/values/:env', (req, res) => {
  * Body: { yaml: "..." } or { values: {...} }
  */
 app.post('/api/values/:env', (req, res) => {
-  try {
-    const { env } = req.params;
-    const { yaml: yamlContent, values } = req.body;
-    const filePath = path.join(CHART_PATH, 'values', `values-${env}.yaml`);
-    
-    // Convert to YAML string if values object provided
-    let contentToWrite = yamlContent;
-    if (!yamlContent && values) {
-      contentToWrite = yaml.dump(values, { 
-        indent: 2, 
-        lineWidth: 120,
-        quotingType: '"'
-      });
-    }
-    
-    if (!contentToWrite) {
-      return res.status(400).json({ error: 'Either yaml or values required in request body' });
-    }
-    
-    // Backup existing file before writing
-    if (fs.existsSync(filePath)) {
-      const backup = `${filePath}.backup-${new Date().toISOString().slice(0, 10)}`;
-      fs.copyFileSync(filePath, backup);
-      log('info', `Backup created: ${backup}`);
-    }
-    
-    // Write new file
-    fs.writeFileSync(filePath, contentToWrite, 'utf-8');
-    
-    log('info', `Values updated for environment: ${env}`);
-    res.json({ 
-      success: true, 
-      saved: true, 
-      environment: env,
-      file: filePath,
-      timestamp: new Date().toISOString()
-    });
-  } catch (error) {
-    log('error', `POST /api/values/${req.params.env}: ${error.message}`);
-    res.status(500).json({ error: 'Failed to save values file' });
-  }
+  return res.status(410).json({ error: 'Use the conflict-checked workspace API to save values.' });
 });
 
 /**
@@ -352,7 +318,7 @@ app.get('/api/schemas/product-config', (req, res) => {
  * Serves the main SPA index.html
  */
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.status(503).send('Frontend build missing. Run npm run build first.');
 });
 
 // ============================================================================
