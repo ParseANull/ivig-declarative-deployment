@@ -522,6 +522,10 @@ extra:
 
 ### Post-deployment steps
 
+These lifecycle operations are product initialization/upgrade steps, not
+Git-only reconciliation. A GitOps implementation must account for database and
+directory recovery separately as described in [Recovery](RECOVERY.md).
+
 When installing from scratch, schema and initial data have to be loaded to both DB and LDAP, with external data tier as well as data tier deployed via the Helm chart. This is not seen as a responsibility or an integral step of the Helm chart itself, as there are valid scenarios where IVIG has to be deployed or redeployed with an existing data tier containing data which must not be erased (migration, disaster recovery, upgrade scenarios). This requires finer grained control over the data initialization process.
 
 Similarly, version upgrades (Fixpacks, but not Interim Fixes) may include schema extensions and specific logic to convert from the existing to the new data formats. Experience has shown that the automated DB or LDAP schema and data upgrade logic shipped with the Fixpacks of the product is often incomplete and requires manual actions to successfully finish the upgrade.

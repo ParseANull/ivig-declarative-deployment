@@ -1,0 +1,189 @@
+/**
+ * Theme CSS - Light/Dark Mode Support
+ * Uses CSS custom properties for theming with Carbon Design System
+ */
+
+:root {
+  /* Light Theme (default) */
+  --app-bg-primary: #fff;
+  --app-bg-secondary: #f4f4f4;
+  --app-bg-tertiary: #e8e8e8;
+  --app-text-primary: #161616;
+  --app-text-secondary: #525252;
+  --app-border-color: #d1d5da;
+  --app-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --app-header-bg: #262626;
+  --app-header-text: #fff;
+  --app-diagram-bg: #f4f4f4;
+  --app-node-primary: #0043CE;
+  --app-node-secondary: #8A3FFC;
+  --app-node-tertiary: #FF832B;
+  --app-node-quaternary: #24A148;
+  --app-success: #24A148;
+  --app-warning: #FF832B;
+  --app-error: #DA1E28;
+  --app-info: #0043CE;
+  --app-swimlane-active-bg: #E6F2FF;
+  --app-swimlane-active-border: #0043CE;
+  --app-swimlane-inactive-bg: #E8E8E8;
+  --app-swimlane-inactive-border: #A8A8A8;
+  --app-input-bg: #fff;
+  --app-code-bg: #262626;
+  --app-code-text: #f4f4f4;
+}
+
+/* Dark Theme */
+html[data-theme="dark"] {
+  --app-bg-primary: #161616;
+  --app-bg-secondary: #262626;
+  --app-bg-tertiary: #393939;
+  --app-text-primary: #f4f4f4;
+  --app-text-secondary: #c6c6c6;
+  --app-border-color: #393939;
+  --app-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --app-header-bg: #0f0f0f;
+  --app-header-text: #fff;
+  --app-diagram-bg: #262626;
+  --app-node-primary: #0f62fe;
+  --app-node-secondary: #a665ff;
+  --app-node-tertiary: #ff932b;
+  --app-node-quaternary: #42be65;
+  --app-success: #42be65;
+  --app-warning: #ff932b;
+  --app-error: #ff5050;
+  --app-info: #0f62fe;
+  --app-swimlane-active-bg: #0d3a66;
+  --app-swimlane-active-border: #0f62fe;
+  --app-swimlane-inactive-bg: #393939;
+  --app-swimlane-inactive-border: #525252;
+  --app-input-bg: #262626;
+  --app-code-bg: #0f0f0f;
+  --app-code-text: #f4f4f4;
+}
+
+/* Base element styling */
+body {
+  background-color: var(--app-bg-primary);
+  color: var(--app-text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Modal styling */
+.editor-modal-content {
+  background-color: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* Form elements */
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+  background-color: var(--app-bg-secondary);
+  color: var(--app-text-primary);
+  border: 1px solid var(--app-border-color);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--app-info);
+  box-shadow: 0 0 0 2px rgba(0, 67, 206, 0.2);
+}
+
+/* Diagram container */
+#diagram-container {
+  background-color: var(--app-diagram-bg);
+  border: 1px solid var(--app-border-color);
+}
+
+/* Sidebar */
+.sidebar-panel {
+  background-color: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
+}
+
+.products-list {
+  color: var(--app-text-primary);
+}
+
+/* Product items */
+.product-item {
+  background-color: var(--app-bg-primary);
+  border: 1px solid var(--app-border-color);
+  color: var(--app-text-primary);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.product-item:hover {
+  background-color: var(--app-bg-tertiary);
+  border-color: var(--app-info);
+}
+
+.product-item.active {
+  background-color: var(--app-info);
+  color: white;
+  border-color: var(--app-info);
+}
+
+/* YAML Preview */
+.yaml-preview {
+  background-color: var(--app-bg-secondary);
+  color: var(--app-text-primary);
+  border: 1px solid var(--app-border-color);
+  padding: 12px;
+  border-radius: 4px;
+  font-family: 'Monaco', 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+/* Notification/Toast */
+.notification {
+  background-color: var(--app-bg-secondary);
+  color: var(--app-text-primary);
+  border: 1px solid var(--app-border-color);
+  box-shadow: var(--app-shadow);
+}
+
+.notification.success {
+  border-left: 4px solid var(--app-success);
+}
+
+.notification.error {
+  border-left: 4px solid var(--app-error);
+}
+
+.notification.warning {
+  border-left: 4px solid var(--app-warning);
+}
+
+/* Loading skeleton */
+.bx--skeleton__text {
+  background-color: var(--app-bg-tertiary);
+}
+
+/* Carbon component overrides for dark theme */
+html[data-theme="dark"] .bx--btn--ghost {
+  color: var(--app-text-primary);
+}
+
+html[data-theme="dark"] .bx--select {
+  background-color: var(--app-bg-secondary);
+  color: var(--app-text-primary);
+  border-color: var(--app-border-color);
+}
+
+html[data-theme="dark"] .bx--label {
+  color: var(--app-text-primary);
+}
+
+/* Smooth transitions */
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}

@@ -1,4 +1,8 @@
-# structure compatible with values.yaml of starterkit unless explicitly noted
+# We keep defaults compatible with starterkit unless this fork documents an
+# intentional extension, so existing product concepts remain familiar.
+# Example: environment-specific values override this file through Helm.
+# We track native product options and current value pass-through in
+# docs/PRODUCT-CONFIGURATION-CATALOG.md; reference-only comments are not active.
 
 namespace: ivig-idm
 timezone: Europe/Budapest
@@ -22,7 +26,7 @@ images:
 
 storage:
   className: local-path
-  # NOTE: this setting only affects isvdi-pvc and isvart-pvc
+  # We apply this access mode only to the ISVDI and ISVART PVCs.
   mode: ReadWriteOnce
   volumes:
     isvart: 1Gi
@@ -37,21 +41,83 @@ storage:
 
 services:
   isvart:
-    # EXTRA: configure number of replicas the deployment will be scaled up to
+    # We scale the adapter runtime independently from other product components.
     #replicas: 1
     handle409: true
-    # REMOVED: redundant, use general.license.isvartKey in values-config.yaml
+    # We keep the license key in values-config.yaml with the other product keys.
     #isvartKey:
     ports:
       external: 30555
       http: 8001
       https: 9471
+    # We expose ISVART configuration options through this section. All values
+    # are commented to preserve chart defaults. The ISVART native JSON format
+    # has no inline comments; see docs/PRODUCT-CONFIGURATION-CATALOG.md for the
+    # full option reference with IBM 11.0.3.0 schema.
+    config:
+      # HTTP and HTTPS server configuration
+      #httpPort: 8001  # HTTP listener port
+      #httpsPort: 9471  # HTTPS listener port
+      #externalPort: 30555  # External service port
+      # TLS/SSL settings
+      #tlsProtocols:  # Supported TLS protocols; pinned-image support unverified
+      #  - "TLSv1.2"
+      #  - "TLSv1.3"
+      #tlsEnabled: true  # Enable TLS/SSL
+      #tlsCertLabel: isvgim  # Certificate label from keystore
+      #tlsFips: false  # Enable FIPS mode
+      # Connection and timeout settings
+      #connectionTimeout: 30000  # Connection timeout in milliseconds
+      #readTimeout: 60000  # Read timeout in milliseconds
+      #maxConnections: 200  # Maximum concurrent connections
+      # Logging configuration
+      #logging:
+      #  level: INFO  # Log level: ERROR, WARN, INFO, DEBUG, TRACE
+      #  maxFileSize: 20  # Maximum log file size in MB
+      #  maxFiles: 10  # Maximum number of log files to retain
+      # Audit and monitoring
+      #auditEnabled: false  # Enable runtime operation audit logging
+      #metricsEnabled: false  # Enable runtime metrics collection
+      # License and security
+      #licenseAcceptance: limited  # "", "limited", "standard", or "enterprise"
+      #licenseKey: null  # License material (never commit actual key)
+      #handle409: true  # Handle HTTP 409 Conflict responses
   isvdi:
-    # EXTRA: configure number of replicas the deployment will be scaled up to
+    # We scale the dispatcher workload independently from directory replication.
     #replicas: 1
     ports:
       api: 1099
       object: 42001
+    # We expose ISVDI dispatcher configuration options through this section.
+    # All values are commented to preserve chart defaults. The dispatcher has
+    # built-in script autodiscovery and FIPS behavior; uncomment to override.
+    # See docs/PRODUCT-CONFIGURATION-CATALOG.md for the full IBM 11.0.0.1 schema
+    # and option constraints.
+    config:
+      # Logging configuration
+      #logging:
+      #  level: INFO  # Log level: ERROR, WARN, INFO, DEBUG, TRACE
+      #  maxFileSize: 20  # Maximum log file size in MB
+      #  maxFiles: 10  # Maximum number of log files to retain
+      # TLS/SSL settings
+      #tlsProtocols:  # Supported TLS protocols; pinned-image support unverified
+      #  - "TLS12"
+      #  - "TLS13"
+      #tlsAuthMode: ServerAuth  # ServerAuth or ServerClientAuth (mutual auth)
+      #tlsCertLabel: isvgim  # Certificate label from keyfile
+      #tlsFips: false  # Enable FIPS mode for cryptographic operations
+      # API server
+      #apiPort: 1099  # API listener port
+      #objectPort: 42001  # Object listener port
+      # Audit and security
+      #auditEnabled: false  # Enable dispatcher operation audit logging
+      # License and authentication
+      #licenseAcceptance: limited  # "", "limited", "standard", or "enterprise"
+      #licenseKey: null  # License material (never commit actual key)
+      # Dispatcher autodiscovery and plugins (native behavior preserved)
+      # - Script discovery is enabled by default
+      # - Plugin loading path remains under ISVDI_HOME
+      # - Custom plugins are mounted separately from configuration
   isvd:
     auditlog: false
     group: 1000
@@ -60,11 +126,73 @@ services:
     probes:
       initialDelaySeconds: 20
       periodSeconds: 10
-      # EXTRA: failure threshold specifically for startupProbe, defaults to 30
+      # We allow a longer startup window without relaxing readiness checks.
       #startupFailureThreshold: 30
     rootSuffix: dc=ivig
     user: 1000
     pgSharedMemory: 64Mi
+    # We expose IVD server configuration options through this section. All values
+    # are commented to preserve chart defaults. Uncomment and modify to override
+    # native IVD behavior. See docs/PRODUCT-CONFIGURATION-CATALOG.md for the full
+    # IBM 11.0.0 schema reference and option constraints.
+    config:
+      # Server identity and topology
+      #serverId: isvd-replica-1  # Unique identifier across replication topology
+      # LDAP ports (require restart to apply)
+      #ldapPort: 0  # Disable LDAP; use LDAPS instead (0 disables)
+      #ldapsPort: 9636  # LDAPS listener port
+      # License acceptance and material
+      #licenseAcceptance: limited  # "", "limited", "standard", or "enterprise"
+      #licenseKey: null  # License material (never commit actual key)
+      # Administrator credentials (injected from extcreds Secret)
+      #adminDN: "cn=root"  # Directory administrator DN
+      #adminPassword: "secret:isvdcred/adminpwd"  # Retrieved from Secret
+      # Audit logging
+      #auditEnabled: false  # Enable directory operation audit logging
+      #auditToFile: false  # Route audit to file (true) or internal buffer (false)
+      #auditJsonFormat: true  # JSON (true) or text (false) format
+      # Audit operation flags (defaults differ; uncomment to override)
+      #auditOperations:
+      #  add: true
+      #  bind: true
+      #  compare: true
+      #  delete: true
+      #  extendedOp: true
+      #  modify: true
+      #  modifyDn: true
+      #  search: true
+      #  unbind: true
+      # Password policy
+      #passwordPolicyEnabled: false  # Enforce IBM administrative password policy
+      # TLS/SSL settings
+      #tlsProtocols:  # Supported TLS protocols; pinned-image support unverified
+      #  - "TLS12"
+      #  - "TLS13"
+      #tlsAuthMode: ServerAuth  # ServerAuth or ServerClientAuth (mutual auth)
+      #tlsCertLabel: isvgim  # Certificate label from keyfile
+      #tlsFips: false  # Enable FIPS mode for cryptographic operations
+      # Replication and topology (not yet exposed through values)
+      # - Peer replication requires replication-agreement setup
+      # - Multiple backend scaling requires careful initialization order
+      # - See docs/LDAP-TOPOLOGY.md for production topology guidance
+  isvdseed:
+    # We package seed configuration without an active seed lifecycle operation.
+    # Seed is invoked explicitly through product lifecycle procedures.
+    # We expose IVD seed configuration options through this section. All values
+    # are commented to preserve chart defaults. See docs/PRODUCT-CONFIGURATION-CATALOG.md
+    # for the full IBM 11.0.0 schema reference.
+    config:
+      # Seed administrator credentials (injected from extcreds Secret)
+      #adminPassword: "secret:isvdcred/adminpwd"  # Seed admin pwd; retrieved from Secret
+      # Debug settings
+      #debugStartup: false  # Enable debugging during seed bootstrap
+      #debugRuntime: 0  # Debug level: 0 (disabled) to 65535 (bit mask)
+      # Migration and seeding behavior
+      #migrateSkipIndex: false  # Skip index creation during migration (expert use)
+      #replicaClean: false  # Clean replica data before seeding; schema default
+      # Note: seed lifecycle, replica coordination, and backend initialization order
+      # are not yet templated; production seed procedures require topology design
+      # and verification. See docs/LDAP-TOPOLOGY.md for guidance.
   isvdproxy:
     auditlog: false
     group: 1000
@@ -75,6 +203,40 @@ services:
       initialDelaySeconds: 30
       periodSeconds: 10
     user: 1000
+    # We expose IVD proxy configuration options through this section. All values
+    # are commented to preserve chart defaults. The proxy currently has no active
+    # Deployment/Service template; uncomment to design proxy topology.
+    # See docs/PRODUCT-CONFIGURATION-CATALOG.md for the full IBM 11.0.0 schema
+    # reference and failover/consistency semantics.
+    config:
+      # Proxy identity
+      #proxyId: isvd-proxy  # Unique identifier for this proxy instance
+      # LDAP ports (require restart)
+      #ldapPort: 0  # Disable LDAP; use LDAPS instead
+      #ldapsPort: 9636  # LDAPS listener port
+      # License acceptance and material
+      #licenseAcceptance: limited  # "", "limited", "standard", or "enterprise"
+      #licenseKey: null  # License material (never commit actual key)
+      # Routing and consistency
+      #highConsistency: true  # Enforce read/write consistency; pins backend affinity
+      #numPartitions: 1  # Number of suffix partitions
+      # Backend failover and health (not yet fully exposed)
+      # - Backend priority/weighting
+      # - Health check intervals
+      # - Automatic failover behavior
+      # - No-auto-failback enforcement
+      # TLS/SSL settings
+      #tlsProtocols:  # Supported TLS protocols; pinned-image support unverified
+      #  - "TLS12"
+      #  - "TLS13"
+      #tlsAuthMode: ServerAuth  # ServerAuth or ServerClientAuth (mutual auth)
+      #tlsCertLabel: isvgim  # Certificate label from keyfile
+      #tlsFips: false  # Enable FIPS mode for cryptographic operations
+      # Audit logging
+      #auditEnabled: false  # Enable proxy operation audit logging
+      # Note: proxy Deployment/Service are not yet templated; production deployment
+      # requires topology design, backend scaling, and high-consistency routing verification.
+      # See docs/LDAP-TOPOLOGY.md for guidance.
   isvgim:
     config:
       adminUITimeoutSeconds: 1800
@@ -96,13 +258,82 @@ services:
       iiops: 30402
       node: 30943
       hazelcast: 5701
+    # We expose Liberty server configuration options through this section.
+    # All values are commented to preserve chart defaults and the IBM base XML.
+    # Uncomment and modify to override Liberty behavior via configDropins/overrides.
+    # See docs/LIBERTY-CONFIGURATION.md for the full Open Liberty 26.0.0.6 schema
+    # reference and option constraints.
+    liberty:
+      # HTTP/HTTPS endpoint configuration
+      httpEndpoint:
+        # Endpoint identity
+        #id: defaultHttpEndpoint  # Unique identifier for this endpoint
+        # Ports
+        #httpPort: -1  # HTTP listener port; -1 disables HTTP (requires HTTPS)
+        #httpsPort: 9443  # HTTPS listener port; -1 disables (not recommended)
+        # Hostname and binding
+        #host: "*"  # Bind address: hostname, IP, or "*" for all interfaces
+        # Protocol and tuning
+        #enabled: true  # Enable or disable this endpoint
+        #protocolVersion: "http/1.1"  # HTTP protocol handling (http/1.1 disables HTTP/2)
+        # Error handling
+        #onError: WARN  # Action on startup failure: FAIL, IGNORE, or WARN
+      # HTTP protocol options (applies to httpEndpoint unless overridden)
+      httpOptions:
+        #id: defaultHttpOptions  # Unique identifier
+        # Keep-alive and connection management
+        #keepAliveEnabled: true  # Enable persistent HTTP connections
+        #maxKeepAliveRequests: -1  # Max persistent requests per connection (-1 = unlimited)
+        #persistTimeout: 30s  # Idle timeout for persistent connections
+        # Socket timeouts
+        #readTimeout: 60s  # Read timeout after first read
+        #writeTimeout: 60s  # Timeout for writing response data
+        # Request/header limits
+        #limitFieldSize: 32768  # Max size for URLs, headers, etc. (bytes)
+        #limitNumHeaders: 500  # Max number of incoming headers
+        # HTTP/2 flow control and limits
+        #maxConcurrentStreams: 100  # Max concurrent HTTP/2 streams per connection
+        #maxFrameSize: 57344  # Max HTTP/2 frame payload (bytes)
+        #connectionWindowSize: 65535  # HTTP/2 connection flow-control window (octets)
+        # Security and response manipulation
+        #removeServerHeader: false  # Remove server identification from response headers
+      # HTTP access logging configuration
+      httpAccessLogging:
+        #id: defaultAccessLogging  # Unique identifier
+        #logDirectory: "${server.config.dir}/logs"  # Log directory
+        #maxFileSize: 20  # Max log file size (MB)
+        #maxBackupIndex: 10  # Number of backup files to retain
+        #filePath: "access.log"  # Log file name
+      # SSL/TLS configuration
+      sslOptions:
+        #id: defaultSSLOptions  # Unique identifier
+        #sslProtocol: TLSv1.3  # Minimum TLS protocol version; TLSv1.3 is recommended
+        #enabledCiphers: "TLS_AES_256_GCM_SHA384+TLS_CHACHA20_POLY1305_SHA256+TLS_AES_128_GCM_SHA256"  # Enabled cipher suites
+        #clientAuthentication: false  # Require client certificates (mutual auth)
+        #clientAuthenticationSupported: false  # Support optional client certs
+      # Response compression configuration
+      compression:
+        #id: defaultCompression  # Unique identifier
+        #serverPreferredAlgorithm: gzip  # Compression algorithm: deflate, gzip, zlib, etc.
+        # Compressible content types (can list multiple)
+        #types: "text/*,application/json,application/javascript"
+      # Custom response headers
+      headers:
+        #id: defaultHeaders  # Unique identifier
+        # Examples (uncomment to add):
+        # Strict-Transport-Security and security headers
+        #add: "Strict-Transport-Security: max-age=31536000;includeSubDomains"
+        # X-Content-Type-Options: nosniff prevents MIME-type sniffing
+        #set: "X-Content-Type-Options: nosniff"
+        # X-Frame-Options: DENY prevents clickjacking
+        #set: "X-Frame-Options: DENY"
     probes:
       failureThreshold: 3
       initialDelaySeconds: 60
       periodSeconds: 10
       successThreshold: 1
       timeoutSeconds: 10
-      # EXTRA: failure threshold specifically for startupProbe, defaults to 30
+      # We allow slow IVIG startup while the dedicated startup probe is active.
       #startupFailureThreshold: 30
   mqlocal:
     group: 1001
@@ -115,10 +346,41 @@ services:
       periodSeconds: 10
       successThreshold: 1
       timeoutSeconds: 10
-      # EXTRA: failure threshold specifically for startupProbe, defaults to 10
+      # We allow MQ to complete its startup before liveness checks begin.
       #startupFailureThreshold: 10
     qmgr: ISVGQueueMgr
     user: app
+    # We expose IBM MQ configuration options through this section. All values
+    # are commented to preserve chart defaults. The MQSC script contains active
+    # queue/channel/security definitions; these values configure the QueueManager
+    # and listener behavior. See docs/PRODUCT-CONFIGURATION-CATALOG.md for the
+    # full IBM 10.0.0.0 schema reference.
+    config:
+      # Queue Manager settings
+      #maxConnections: 999  # Maximum concurrent client connections
+      #maxChannels: 100  # Maximum concurrent channels
+      #maxQueues: 1000  # Maximum number of queues
+      # Listener ports
+      #listenerPort: 1414  # MQ listener port
+      #adminPort: 1415  # Admin port (not exposed; console uses separate port)
+      # TLS/SSL settings
+      #tlsProtocols:  # Supported TLS protocols; pinned-image support unverified
+      #  - "TLSv1.2"
+      #  - "TLSv1.3"
+      #tlsEnabled: true  # Enable TLS/SSL for channels
+      #tlsCipherSpec: ANY_TLS12_OR_HIGHER  # Supported cipher suites
+      #tlsFips: false  # Enable FIPS mode
+      # Logging and audit
+      #auditEnabled: false  # Enable MQ audit logging
+      #logLevel: ERROR  # Log level: ERROR, WARNING, NOTICE, INFO, DEBUG
+      #logMaxFileSize: 100  # Maximum log file size in MB
+      # Security and authentication
+      #authenticationRequired: true  # Require LDAP/file authentication
+      #passwordPolicy: enabled  # Enforce password complexity
+      # Web console configuration
+      #consoleEnabled: true  # Enable admin web console
+      #consolePort: 9444  # Web console port
+      #consoleSecurePort: 9444  # Secure console port
   mqshare:
     group: 1001
     hostname: mqshare
@@ -131,10 +393,41 @@ services:
       periodSeconds: 10
       successThreshold: 1
       timeoutSeconds: 10
-      # EXTRA: failure threshold specifically for startupProbe, defaults to 10
+      # We allow the shared MQ manager to complete initialization safely.
       #startupFailureThreshold: 10
     qmgr: ISVGQMgrShared
     user: app
+    # We expose IBM MQ configuration options through this section. All values
+    # are commented to preserve chart defaults. The MQSC script contains active
+    # queue/channel/security definitions; these values configure the QueueManager
+    # and listener behavior. See docs/PRODUCT-CONFIGURATION-CATALOG.md for the
+    # full IBM 10.0.0.0 schema reference.
+    config:
+      # Queue Manager settings
+      #maxConnections: 999  # Maximum concurrent client connections
+      #maxChannels: 100  # Maximum concurrent channels
+      #maxQueues: 1000  # Maximum number of queues
+      # Listener ports
+      #listenerPort: 1414  # MQ listener port
+      #adminPort: 1415  # Admin port (not exposed; console uses separate port)
+      # TLS/SSL settings
+      #tlsProtocols:  # Supported TLS protocols; pinned-image support unverified
+      #  - "TLSv1.2"
+      #  - "TLSv1.3"
+      #tlsEnabled: true  # Enable TLS/SSL for channels
+      #tlsCipherSpec: ANY_TLS12_OR_HIGHER  # Supported cipher suites
+      #tlsFips: false  # Enable FIPS mode
+      # Logging and audit
+      #auditEnabled: false  # Enable MQ audit logging
+      #logLevel: ERROR  # Log level: ERROR, WARNING, NOTICE, INFO, DEBUG
+      #logMaxFileSize: 100  # Maximum log file size in MB
+      # Security and authentication
+      #authenticationRequired: true  # Require LDAP/file authentication
+      #passwordPolicy: enabled  # Enforce password complexity
+      # Web console configuration
+      #consoleEnabled: true  # Enable admin web console
+      #consolePort: 9443  # Web console port
+      #consoleSecurePort: 9443  # Secure console port
   postgres:
     group: 999
     dbName: ivig
@@ -143,7 +436,258 @@ services:
       node: 30543
     user: 999
     sharedMemory: 64Mi
+    # We expose PostgreSQL demo configuration as optional overrides for the internal
+    # demo workload only. These settings do not apply to production Aurora.
+    # All values are commented to preserve the chart's default behavior.
+    # Uncomment and modify only when developing/testing the demo PostgreSQL.
+    config:
+      # Connection settings (require restart to apply)
+      #max_connections: 100  # Maximum number of concurrent connections
+      #superuser_reserved_connections: 3  # Reserve connections for superuser
+      # Memory settings (require restart to apply)
+      #shared_buffers: 128MB  # Shared memory buffer pool; typically 1/4 of system RAM
+      #temp_buffers: 8MB  # Per-session temporary buffer pool
+      #max_prepared_transactions: 100  # Maximum concurrent prepared transactions
+      #work_mem: 4MB  # Per-operation sort/hash memory; total = work_mem * max_connections
+      #maintenance_work_mem: 64MB  # Memory for maintenance operations (VACUUM, CREATE INDEX)
+      # WAL settings
+      #max_wal_size: 1GB  # Trigger automatic checkpoint when WAL exceeds this
+      #min_wal_size: 80MB  # Retain minimum WAL between checkpoints
+      #wal_buffers: -1  # In-memory WAL buffer size (-1 = auto, 1/32 of shared_buffers)
+      # Replication settings
+      #max_wal_senders: 5  # Maximum concurrent standby connections
+      #hot_standby: on  # Allow queries on standby servers during recovery
+      # Logging (can be changed without restart)
+      #log_connections: off  # Log successful client connections
+      #log_disconnections: off  # Log client disconnections
+      #log_statement: none  # Log executed statements (all, ddl, mod, none)
+      #log_duration: off  # Log time duration of every statement
+      #log_min_duration_statement: -1  # Log statements exceeding time (ms); -1 disables
+    # Secure SSL/TLS settings for demo (production Aurora manages these)
+    ssl:
+      enabled: true
+      # Certificate and key paths (must be mounted into demo container)
+      #cert_file: /tmp/isvgimdb/pgsql.crt
+      #key_file: /tmp/isvgimdb/pgsql.key
+      #ca_file: null  # Optional CA certificate for client verification
+      # Protocol enforcement
+      #min_protocol_version: TLSv1.2  # Minimum TLS version; set to TLSv1.3 for stronger security
+      #prefer_server_ciphers: on  # Use server's preferred cipher order
   riskengine:
     serviceAccount: ivigrisk
     user: 1001
+
+# We keep Liberty's image-provided XML as the base and plan to render typed
+# values into configDropins/overrides. This full httpEndpoint example is
+# reference-only; Helm does not consume it. We document each field and its
+# Liberty 26.0.0.6 source in docs/LIBERTY-CONFIGURATION.md.
+#liberty:
+#  server:
+#    httpEndpoint:
+#      # We choose a unique endpoint identifier; the reference lists no default.
+#      id: defaultHttpEndpoint
+#      # We enable the endpoint by default; this Boolean also allows disabling it.
+#      enabled: true
+#      # We bind localhost by default; we quote "*" to bind all interfaces safely.
+#      host: localhost
+#      # We use -1 to disable HTTP, or an integer from 0 to 65535; no default is listed.
+#      httpPort: -1
+#      # We use -1 to disable HTTPS, or an integer from 0 to 65535; no default is listed.
+#      httpsPort: 9443
+#      # We choose FAIL, IGNORE, or WARN when endpoint startup fails; default WARN.
+#      onError: WARN
+#      # We select HTTP behavior per Servlet feature; no default is listed.
+#      # With Servlet 4.0, http/1.1 disables HTTP/2; with Servlet 3.1, http/2 enables it.
+#      #protocolVersion: http/1.1
+#      # We can select a configured HTTP access-logging element; no default is listed.
+#      accessLoggingRef: ivigHttpAccessLogging
+#      # We retain the documented compression reference default.
+#      compressionRef: defaultCompression
+#      # We retain the documented headers reference default.
+#      headersRef: defaultHeaders
+#      # We retain the documented HTTP options reference default.
+#      httpOptionsRef: defaultHttpOptions
+#      # We retain the documented remote-IP reference default.
+#      remoteIpRef: defaultRemoteIp
+#      # We retain the documented SameSite reference default.
+#      samesiteRef: defaultSameSite
+#      # We can select a top-level sslOptions reference; no default is listed.
+#      #sslOptionsRef: customSslOptions
+#      # We retain the documented TCP options reference default.
+#      tcpOptionsRef: defaultTCPOptions
+#      compression:
+#        # We retain the documented default child identifier and algorithm.
+#        id: defaultCompression
+#        serverPreferredAlgorithm: none
+#        types:
+#          - "text/*"
+#      headers:
+#        # We retain the documented default child identifier.
+#        id: defaultHeaders
+#        # We add or set distinct headers only after validating product behavior.
+#        #add: "<header-name>: <value>"
+#        #remove: "<header-name>"
+#        #set: "<header-name>: <value>"
+#        #setIfMissing: "<header-name>: <value>"
+#      remoteIp:
+#        # We retain the documented default child identifier and trusted-proxy expression.
+#        id: defaultRemoteIp
+#        #proxies: "<deployment-specific trusted proxy expression>"
+#        useRemoteIpInAccessLog: false
+#      samesite:
+#        # We retain the documented default child identifier.
+#        id: defaultSameSite
+#        # We define cookie policies only after confirming application compatibility.
+#        #lax: "<cookie names or patterns>"
+#        #none: "<cookie names or patterns>"
+#        partitioned: false
+#        #strict: "<cookie names or patterns>"
+#    httpOptions:
+#      # We choose a unique options identifier.
+#      id: defaultHttpOptions
+#      # We retain the documented request-body decompression default.
+#      AutoDecompression: true
+#      # We retain the documented duplicate Set-Cookie handling value as a string.
+#      DoNotAllowDuplicateSetCookies: 'false'
+#      # We retain the documented incoming message size limit.
+#      MessageSizeLimit: -1
+#      # We retain the documented cache-header behavior for responses with cookies.
+#      NoCacheCookiesControl: true
+#      # We set this only after checking the enabled Servlet feature's default.
+#      #ThrowIOEForInboundConnections: true
+#      # We retain the documented HTTP/2 connection-level window size in octets.
+#      connectionWindowSize: 65535
+#      # We retain the documented decompression-ratio limit and tolerance.
+#      decompressionRatioLimit: 200
+#      decompressionTolerance: 3
+#      # We retain the documented no-timeout default for idle HTTP/2 connections.
+#      http2ConnectionIdleTimeout: 0
+#      ignoreWriteAfterCommit: false
+#      incomingBodyBufferSize: 32768
+#      keepAliveEnabled: true
+#      limitFieldSize: 32768
+#      limitNumHeaders: 500
+#      limitWindowUpdateFrames: false
+#      maxConcurrentStreams: 100
+#      maxFrameSize: 57344
+#      maxHeaderBlockSize: 512000
+#      maxKeepAliveRequests: -1
+#      maxResetFrames: 100
+#      maxStreamsRefused: 100
+#      persistTimeout: 30s
+#      readTimeout: 60s
+#      removeServerHeader: false
+#      resetFramesWindow: 30s
+#      settingsInitialWindowSize: 65535
+#      writeTimeout: 60s
+#    tcpOptions:
+#      # We retain the documented default options identifier.
+#      id: defaultTCPOptions
+#      acceptThread: false
+#      # We set address filters only after confirming actual inbound peer addresses.
+#      #addressExcludeList: "<comma-separated IPv4 or IPv6 patterns>"
+#      #addressIncludeList: "<comma-separated IPv4 or IPv6 patterns>"
+#      #hostNameExcludeList: "<comma-separated host patterns>"
+#      #hostNameIncludeList: "<comma-separated host patterns>"
+#      inactivityTimeout: 60s
+#      maxOpenConnections: 128000
+#      portOpenRetries: 0
+#      soLinger: -1
+#      soReuseAddr: true
+#      waitToAccept: false
+#    httpAccessLogging:
+#      # We choose a unique access-log configuration identifier.
+#      id: ivigHttpAccessLogging
+#      enabled: true
+#      filePath: ${server.output.dir}/logs/http_access.log
+#      logFormat: '%h %u %{t}W "%r" %s %b'
+#      maxFileSize: 20
+#      maxFiles: 2
+#      # We leave time-based rollover disabled unless operations require it.
+#      rolloverInterval: -1
+#      # We set rolloverStartTime only when a rollover interval is configured.
+#      #rolloverStartTime: "00:00"
+#    sslOptions:
+#      # We choose a unique options identifier; no default is listed.
+#      id: customSslOptions
+#      # We retain the documented SSL repertoire reference default.
+#      sslRef: defaultSSLConfig
+#      # We use the documented socket timeout default.
+#      sessionTimeout: 1d
+#      # We retain the documented session-cache capacity.
+#      sslSessionCacheSize: 100
+#      # We retain the documented SSL session timeout.
+#      sslSessionTimeout: 86400s
+#      # We keep handshake errors visible unless a deliberate policy says otherwise.
+#      suppressHandshakeErrors: false
+#    ssl:
+#      # We choose a unique SSL repertoire identifier.
+#      id: defaultSSLConfig
+#      # We reference a keystore containing the private key; this field is required.
+#      keyStoreRef: defaultKeyStore
+#      # We can select a separate truststore; when omitted, the keystore is reused.
+#      #trustStoreRef: customTrustStore
+#      # We enable only verified TLS protocols supported by the image's JRE.
+#      # TLS 1.3 remains subject to feature and negotiated-connection verification.
+#      sslProtocol: TLSv1.2,TLSv1.3
+#      # We keep outbound hostname verification enabled.
+#      verifyHostname: true
+#      # We require client certificates only when the connection contract needs them.
+#      clientAuthentication: false
+#      # We allow optional client certificates only when the connection contract needs them.
+#      clientAuthenticationSupported: false
+#      # We select a client key alias only when a keystore contains multiple key entries.
+#      #clientKeyAlias:
+#      # We leave cipher selection to the supported JRE defaults unless verified otherwise.
+#      #enabledCiphers:
+#      # We preserve the server's default cipher-order behavior.
+#      enforceCipherOrder: false
+#      # We select a server key alias only when a keystore contains multiple key entries.
+#      #serverKeyAlias:
+#      # We do not bypass hostname verification for any host by default.
+#      #skipHostnameVerificationForHosts:
+#      # We do not add default certificates beyond the configured truststore by default.
+#      trustDefaultCerts: false
+#    keyStore:
+#      # We use a file-based keystore in this example.
+#      fileBased: true
+#      # We retain the documented default identifier.
+#      id: defaultKeyStore
+#      # We retain Liberty's documented relative keystore location as an example.
+#      location: ${server.output.dir}/resources/security/key.p12
+#      # We bind the password from an approved secret mechanism; never add its value here.
+#      #password:
+#      pollingRate: 500ms
+#      readOnly: false
+#      type: PKCS12
+#      updateTrigger: mbean
+#      keyEntry:
+#        # We provide an identifier, private-key alias, and externally managed password.
+#        id: serverKeyEntry
+#        name: server
+#        # We bind this password from an approved secret mechanism; never add its value here.
+#        #keyPassword:
+#    trustStore:
+#      # We choose a distinct identifier for this optional truststore example.
+#      fileBased: true
+#      id: customTrustStore
+#      location: ${server.output.dir}/resources/security/key.p12
+#      # We bind the password from an approved secret mechanism; never add its value here.
+#      #password:
+#      pollingRate: 500ms
+#      readOnly: false
+#      type: PKCS12
+#      updateTrigger: mbean
+#      keyEntry:
+#        id: trustedKeyEntry
+#        name: trusted
+#        # We bind this password from an approved secret mechanism; never add its value here.
+#        #keyPassword:
+#    outboundConnection:
+#      # We use a list for top-level host/port-specific SSL mappings.
+#      - id: exampleOutboundTls
+#        host: example.internal
+#        port: 443
+#        # We select a client certificate only when the remote service requires one.
+#        #clientCertificate:
 

@@ -2,6 +2,25 @@
 
 Alternative deployment method for IBM Verify Identity Governance for GitOps-driven K8s environments
 
+## 📚 Documentation Navigation
+
+**Start here based on your role:**
+
+| Role | Start with | Then read |
+|------|-----------|-----------|
+| **New to project** | [Quick Start](docs/QUICK-START.md) (5 min) | [Architecture](docs/ARCHITECTURE.md) |
+| **Platform engineer** | [Architecture](docs/ARCHITECTURE.md) | [Deployment Guide](docs/DEPLOYMENT-GUIDE.md) |
+| **Directory admin** | [LDAP Topology](docs/LDAP-TOPOLOGY.md) | [IBM Directory Deployment](docs/IBM-VERIFY-DIRECTORY-DEPLOYMENT-GUIDE.md) |
+| **SRE/Ops** | [Configuration Overrides](docs/CONFIGURATION-OVERRIDES.md) | [CI/CD Pipelines](docs/CI-CD-PIPELINES.md), [Recovery](docs/RECOVERY.md) |
+| **Troubleshooting** | [Configuration Overrides](docs/CONFIGURATION-OVERRIDES.md) troubleshooting | [IBM Directory Deployment](docs/IBM-VERIFY-DIRECTORY-DEPLOYMENT-GUIDE.md) troubleshooting section |
+
+**Reference documentation:**
+- [IBM Verify Directory References Index](docs/IBM-REFERENCES-INDEX.md) — Guide to all directory-related documentation
+- [Helm Values Reference](docs/HELM-VALUES-REFERENCE.md) — All chart parameters
+- [Product Configuration Catalog](docs/PRODUCT-CONFIGURATION-CATALOG.md) — All 7 products & their options
+
+---
+
 ## Goals and Scope
 
 The goal of the project is to provide an alternative deployment concept which allows deploying IVIG from scratch via GitOps-driven continuous delivery - which is standard in cloud native environments.
@@ -30,12 +49,11 @@ The desired state is stored in Git and based on this, declarative deployment (di
 ### Out of Scope
 - ~deployment of data tier (expected to be present as prerequisite)~(chart 2.2.1 enables optional deployment of DB and LDAP intended for non-production use)
 - ~configuration of External User Registry~(version 2.5.1 enables declarative setup of External User Registry)
-- configuration of the analytics module
 - ~issuing x509 certificates (expected to be present as prerequisite)~(version 2.2.2 ships setup scripts which automate certificate generation)
 
 ## Components and Dependencies
 
-This project delivers a Helm chart that deploys IBM Verify Identity Governance. The chart versions required to install a specific IVIG versions are listed below:
+This project delivers a Helm chart that deploys IBM Verify Identity Governance. The chart versions required to install a specific IVIG version are listed below:
 - 11.0.0.0 (as of chart 2.0.0)
 - 11.0.0.0_IF1
 - 11.0.0.0_IF2
@@ -46,6 +64,10 @@ This project delivers a Helm chart that deploys IBM Verify Identity Governance. 
 - 11.0.1.1_IF1 (as of chart 2.3.1)
 - 11.0.2.0 (as of chart 2.4.0)
 - 11.0.3.0 (as of chart 2.5.0)
+
+This fork also includes Analytics/Risk Engine configuration in scope. Its
+configuration files are present, but the current Helm chart does not render an
+analytics workload or expose its options through values.
 
 There is no intention to backport newer chart versions to support older IVIG versions. A version history including all notable changes is maintained in the [Changelog](CHANGES.md). This document covers the most recent version of the Helm chart. Older versions of documentation for older chart version can be retrieved from Git history.
 
@@ -160,6 +182,7 @@ This section provides a concise but high level overview of the setup process lis
    - Wait for the application to reach ready state
    - Log in to the IVIG console and list users as a smoke test
    - On errors, check the section on [troubleshooting](docs/PURE-HELM.md#troubleshooting)
+   - For fork-specific EKS evidence collection, use [EKS validation](docs/EKS-VALIDATION.md)
 
 ## Setup guide - Argo CD
 
@@ -223,6 +246,10 @@ This section points the reader to further documentation within the repository (r
 - [Complete Guide - pure Helm](docs/PURE-HELM.md)
 - [Recommended approach for a multi-stage project via Argo CD](docs/ARGO-CD.md)
 - [External Secrets and Vault Integration Guide](docs/VAULT.md)
+- [File documentation and comment style](docs/FILE-DOCUMENTATION.md)
+- [EKS validation runbook](docs/EKS-VALIDATION.md)
+- [Product configuration catalog](docs/PRODUCT-CONFIGURATION-CATALOG.md)
+- [WebSphere Liberty configuration with Helm values](docs/LIBERTY-CONFIGURATION.md)
 - [Guidelines for Contributors](CONTRIBUTING.md)
 - [Changelog](CHANGES.md)
 

@@ -1,3 +1,5 @@
+# We enable static, compliance, image, and secret checks for repository changes.
+# Dynamic scanning stays disabled until its required runtime environment exists.
 version: '2'
 
 tasks:

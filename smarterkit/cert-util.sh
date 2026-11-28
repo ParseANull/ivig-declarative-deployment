@@ -2,10 +2,17 @@
 # Copyright IBM Corp. 2026
 # SPDX-License-Identifier: MIT
 
+# We create, renew, or inspect the certificates that the chart mounts into
+# IVIG and its optional components; the operation and directory are explicit.
+# Example: ./cert-util.sh --create --namespace ivig-idm --fqdn idm.example.com
+
 usage() {
   cat <<EOM
 Create, renew or show certificates used by IVIG deployment
 usage: $0 [OPTION...]
+examples:
+   $0 --create --namespace ivig-idm --fqdn idm.example.com
+   $0 --list --directory config/certs/DEV
 
 Operation modes:
    -c|--create      setup CA, create keys & CSRs if missing, issue certificates
@@ -56,6 +63,8 @@ if [[ $# -lt 1 ]]; then
  usage
 fi
 
+# We collect the requested operation and certificate inputs before touching
+# the certificate directory, keeping creation, renewal, and inspection distinct.
 while [[ $# -gt 0 ]]; do
   case $1 in
     -c|--create) OP=create; shift;;
@@ -77,6 +86,8 @@ done
 : ${ISVART_ALTNAME:="DNS:${FQDN//,/, DNS:}, DNS:isvart"}
 
 issue_cert() {
+  # We sign an existing request with the local CA, then build the PEM bundle
+  # expected by the IVD/ISVDI containers.
   openssl x509 -req -in ${1}.csr -out ${1}.crt -extfile <(cert_cnf) -extensions server_cert -copy_extensions copy -CA isvgimRootCA.crt -CAkey isvgimRootCA.key -CAserial isvgimRootCA.srl -CAcreateserial -days 1825 -sha256
   [[ $1 =~ ^isvdi?$ ]] && cat ${1}.key ${1}.crt > ${1}.pem
 }
@@ -90,7 +101,7 @@ mkdir -p $CERT_DIR && cd $CERT_DIR || abort "cannot change to $CERT_DIR"
 
 case $OP in
   create)
-    # setup CA if it does not exist
+    # We reuse the CA when present, preserving trust across renewals.
     [ -f isvgimRootCA.key ] || openssl ecparam -genkey -name prime256v1 -out isvgimRootCA.key
     [ -f isvgimRootCA.crt ] || openssl req -config <(cert_cnf) -extensions ca_ext -x509 -new -nodes -key isvgimRootCA.key -sha256 -days 3650 -out isvgimRootCA.crt -subj "/CN=rootCA/O=isvgim/DC=isvgim"
     for T in isvgim mq ${INCLUDE//,/ }; do
@@ -99,11 +110,13 @@ case $OP in
     done
     ;;
   renew)
+    # We renew only certificates for requests already in this directory.
     for CSR in $(ls *.csr); do
       issue_cert ${CSR%.*}
     done
     ;;
   list)
+    # We report public certificate metadata only; private keys remain untouched.
     echo "Listing subjectAltName and expiration date of certificates:"
     for CERT in $(ls *.crt); do
       echo -e "\n[${CERT}]" && cat $CERT | openssl x509 -noout -ext subjectAltName -enddate

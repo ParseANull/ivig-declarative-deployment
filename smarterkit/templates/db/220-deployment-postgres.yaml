@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We run one local PostgreSQL instance with a recreate strategy to protect its single-writer volume.
 */}}
 {{- if .Values.general.install.deployDb }}
 apiVersion: apps/v1

@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We run the single shared queue manager and preserve safe restart behavior for its persistent data.
 */}}
 apiVersion: apps/v1
 kind: Deployment

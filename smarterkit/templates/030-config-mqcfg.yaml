@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We collect MQ configuration files into the ConfigMap mounted by the queue-manager container.
 */}}
 apiVersion: v1
 kind: ConfigMap

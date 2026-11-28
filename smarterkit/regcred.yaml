@@ -1,3 +1,5 @@
+# We provide a dummy registry credential shape for local rendering examples.
+# Replace these placeholders before use; production credentials belong in a Secret.
 REGCRED: {
   "auths": {
     "https://icr.io/": {

@@ -1,0 +1,31 @@
+# We run the same chart checks on contributions and the maintained branches so
+# template comments can never hide a rendering or resource-gating regression.
+name: Helm chart validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - eks
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.18.0
+
+      - name: Lint chart
+        run: ./validate-chart.sh lint
+
+      - name: Render and assert chart modes
+        run: ./validate-chart.sh

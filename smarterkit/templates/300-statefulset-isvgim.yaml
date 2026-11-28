@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We coordinate the IVIG application, local MQ, initialization, persistent claims, and readiness lifecycle.
 */}}
 apiVersion: policy/v1
 kind: PodDisruptionBudget

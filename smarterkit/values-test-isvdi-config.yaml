@@ -1,0 +1,18 @@
+# Test values for ISVDI dispatcher configuration overrides
+# This file demonstrates how to uncomment and override ISVDI configuration options
+
+services:
+  isvdi:
+    config:
+      # Test logging configuration
+      logging:
+        level: DEBUG
+        maxFileSize: 50
+        maxFiles: 20
+      
+      # Test TLS configuration
+      tlsProtocols:
+        - "TLS13"
+      tlsAuthMode: ServerClientAuth
+      tlsCertLabel: test-dispatcher-cert
+      tlsFips: true

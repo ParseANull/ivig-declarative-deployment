@@ -1,0 +1,74 @@
+{{/*
+Copyright IBM Corp. 2026
+SPDX-License-Identifier: MIT
+
+IVD Proxy Service: load-balancing and backend affinity for high-consistency routing.
+
+The Service exposes:
+- LDAPS listener (backend clients)
+- Node management port (inter-proxy and admin communication)
+
+Session affinity is configured to maintain backend connections for IVIG clients.
+See docs/LDAP-TOPOLOGY.md for topology design and failover strategy.
+*/}}
+{{- if and .Values.general.install.deployLdap .Values.services.isvdproxy.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: isvd-proxy
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: isvd-proxy
+spec:
+  type: {{ .Values.services.isvdproxy.service.type | default "ClusterIP" }}
+  
+  {{- if .Values.services.isvdproxy.service.externalIPs }}
+  externalIPs:
+    {{- toYaml .Values.services.isvdproxy.service.externalIPs | nindent 4 }}
+  {{- end }}
+
+  {{- if .Values.services.isvdproxy.service.loadBalancerIP }}
+  loadBalancerIP: {{ .Values.services.isvdproxy.service.loadBalancerIP }}
+  {{- end }}
+
+  # Session affinity ensures that client connections remain bound to the same proxy
+  # pod for consistency. This is especially important for high-consistency routing
+  # where the proxy maintains backend affinity across operations.
+  {{- if .Values.services.isvdproxy.service.sessionAffinity }}
+  sessionAffinity: {{ .Values.services.isvdproxy.service.sessionAffinity }}
+  {{- if .Values.services.isvdproxy.service.sessionAffinityTimeout }}
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: {{ .Values.services.isvdproxy.service.sessionAffinityTimeout }}
+  {{- end }}
+  {{- else }}
+  # Default: ClientIP ensures sticky sessions (recommended for high-consistency proxy)
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800  # 3 hours default
+  {{- end }}
+
+  selector:
+    app: isvd-proxy
+  
+  ports:
+  # LDAPS listener: backend clients connect here for directory access
+  - name: ldaps
+    port: {{ .Values.services.isvdproxy.ports.ldapsproxy }}
+    targetPort: ldaps
+    protocol: TCP
+    {{- if and (eq .Values.services.isvdproxy.service.type "NodePort") .Values.services.isvdproxy.service.nodePortLdaps }}
+    nodePort: {{ .Values.services.isvdproxy.service.nodePortLdaps }}
+    {{- end }}
+  
+  # Node management port: inter-proxy communication and admin access
+  - name: node
+    port: {{ .Values.services.isvdproxy.ports.node }}
+    targetPort: node
+    protocol: TCP
+    {{- if and (eq .Values.services.isvdproxy.service.type "NodePort") .Values.services.isvdproxy.service.nodePortNode }}
+    nodePort: {{ .Values.services.isvdproxy.service.nodePortNode }}
+    {{- end }}
+
+{{- end }}

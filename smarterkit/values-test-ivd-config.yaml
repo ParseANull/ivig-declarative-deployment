@@ -1,0 +1,35 @@
+# Test values for IVD server configuration overrides
+# This file demonstrates how to uncomment and override IVD configuration options
+
+services:
+  isvd:
+    # Test overriding server identity
+    config:
+      serverId: isvd-primary-test
+      ldapPort: 1389  # Non-standard LDAP port for testing
+      adminDN: "cn=directory-admin,o=company"
+      adminPassword: "secret:alternate-secret/adminpwd"
+      
+      # Test audit configuration
+      auditEnabled: true
+      auditToFile: true
+      auditJsonFormat: true
+      auditOperations:
+        add: true
+        bind: true
+        compare: false
+        delete: true
+        extendedOp: false
+        modify: true
+        modifyDn: true
+        search: true
+        unbind: true
+      
+      # Test password policy
+      passwordPolicyEnabled: true
+      
+      # Test TLS configuration
+      tlsProtocols:
+        - "TLS13"
+      tlsAuthMode: ServerClientAuth
+      tlsCertLabel: test-cert

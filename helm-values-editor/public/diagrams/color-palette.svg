@@ -1,0 +1,143 @@
+<svg viewBox="0 0 1400 800" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1400" height="800" fill="#f4f4f4"/>
+  
+  <!-- Title -->
+  <text x="50" y="40" font-size="28" font-weight="bold" fill="#161616">Color Palette Specifications</text>
+  <text x="50" y="70" font-size="14" fill="#525252">IBM Carbon Design System - Light and Dark Themes</text>
+  
+  <!-- Light Theme Section -->
+  <g id="light-theme">
+    <text x="50" y="120" font-size="20" font-weight="bold" fill="#161616">Light Theme</text>
+    
+    <!-- Primary Background -->
+    <rect x="50" y="140" width="120" height="80" fill="#ffffff" stroke="#c0c0c0" stroke-width="1"/>
+    <text x="60" y="195" font-size="11" fill="#161616" font-weight="bold">#ffffff</text>
+    <text x="60" y="208" font-size="10" fill="#525252">Primary</text>
+    
+    <!-- Secondary Background -->
+    <rect x="190" y="140" width="120" height="80" fill="#f4f4f4" stroke="#c0c0c0" stroke-width="1"/>
+    <text x="200" y="195" font-size="11" fill="#161616" font-weight="bold">#f4f4f4</text>
+    <text x="200" y="208" font-size="10" fill="#525252">Secondary</text>
+    
+    <!-- Primary Text -->
+    <rect x="330" y="140" width="120" height="80" fill="#161616" stroke="#999" stroke-width="1"/>
+    <text x="340" y="195" font-size="11" fill="white" font-weight="bold">#161616</text>
+    <text x="340" y="208" font-size="10" fill="white">Primary Text</text>
+    
+    <!-- Interactive/Blue -->
+    <rect x="470" y="140" width="120" height="80" fill="#0043CE" stroke="#003399" stroke-width="1"/>
+    <text x="480" y="195" font-size="11" fill="white" font-weight="bold">#0043CE</text>
+    <text x="480" y="208" font-size="10" fill="white">Interactive</text>
+    
+    <!-- Success/Green -->
+    <rect x="610" y="140" width="120" height="80" fill="#24A148" stroke="#1a7a2f" stroke-width="1"/>
+    <text x="620" y="195" font-size="11" fill="white" font-weight="bold">#24A148</text>
+    <text x="620" y="208" font-size="10" fill="white">Success</text>
+    
+    <!-- Warning/Orange -->
+    <rect x="750" y="140" width="120" height="80" fill="#FF832B" stroke="#cc6620" stroke-width="1"/>
+    <text x="760" y="195" font-size="11" fill="white" font-weight="bold">#FF832B</text>
+    <text x="760" y="208" font-size="10" fill="white">Warning</text>
+    
+    <!-- Error/Red -->
+    <rect x="890" y="140" width="120" height="80" fill="#DA1E28" stroke="#b01520" stroke-width="1"/>
+    <text x="900" y="195" font-size="11" fill="white" font-weight="bold">#DA1E28</text>
+    <text x="900" y="208" font-size="10" fill="white">Error</text>
+    
+    <!-- Active Swimlane -->
+    <rect x="1030" y="140" width="120" height="80" fill="#E6F2FF" stroke="#0043CE" stroke-width="2"/>
+    <text x="1040" y="195" font-size="11" fill="#0043CE" font-weight="bold">#E6F2FF</text>
+    <text x="1040" y="208" font-size="10" fill="#0043CE">Active Swim</text>
+  </g>
+  
+  <!-- Swimlane Styling -->
+  <g id="swimlane-styling">
+    <text x="50" y="280" font-size="20" font-weight="bold" fill="#161616">Swimlane Styling (Light Theme)</text>
+    
+    <!-- Active Swimlane Example -->
+    <rect x="50" y="300" width="600" height="120" rx="6" fill="#E6F2FF" stroke="#0043CE" stroke-width="2"/>
+    <line x1="52" y1="300" x2="52" y2="420" stroke="#0043CE" stroke-width="4"/>
+    <text x="70" y="330" font-size="13" fill="#0043CE" font-weight="bold">✅ IVIG / Liberty (Applicable)</text>
+    
+    <!-- Endpoint badges in active swimlane -->
+    <rect x="70" y="345" width="50" height="22" rx="2" fill="#0043CE"/>
+    <text x="95" y="362" font-size="10" text-anchor="middle" fill="white" font-weight="bold">GET</text>
+    <text x="130" y="362" font-size="10" fill="#161616">/config</text>
+    
+    <rect x="70" y="380" width="50" height="22" rx="2" fill="#24A148"/>
+    <text x="95" y="397" font-size="10" text-anchor="middle" fill="white" font-weight="bold">POST</text>
+    <text x="130" y="397" font-size="10" fill="#161616">/deploy</text>
+    
+    <text x="230" y="362" font-size="10" fill="#161616">100% Opacity</text>
+    <text x="230" y="397" font-size="10" fill="#161616">Blue accent color</text>
+    
+    <!-- Inactive Swimlane Example -->
+    <rect x="700" y="300" width="600" height="120" rx="6" fill="#E8E8E8" stroke="#A8A8A8" stroke-width="1" opacity="0.6"/>
+    <line x1="702" y1="300" x2="702" y2="420" stroke="#A8A8A8" stroke-width="4"/>
+    <text x="720" y="330" font-size="13" fill="#A8A8A8" font-weight="bold">⊘ IBM Verify Directory (Not Applicable)</text>
+    
+    <!-- Endpoint badges in inactive swimlane -->
+    <rect x="720" y="345" width="50" height="22" rx="2" fill="#A8A8A8"/>
+    <text x="745" y="362" font-size="10" text-anchor="middle" fill="white" font-weight="bold">GET</text>
+    <text x="780" y="362" font-size="10" fill="#525252">/topology</text>
+    
+    <rect x="720" y="380" width="50" height="22" rx="2" fill="#A8A8A8"/>
+    <text x="745" y="397" font-size="10" text-anchor="middle" fill="white" font-weight="bold">PUT</text>
+    <text x="780" y="397" font-size="10" fill="#525252">/config</text>
+    
+    <text x="880" y="362" font-size="10" fill="#525252">60% Opacity</text>
+    <text x="880" y="397" font-size="10" fill="#525252">Gray accent color</text>
+  </g>
+  
+  <!-- Completeness States -->
+  <g id="completeness-states">
+    <text x="50" y="490" font-size="20" font-weight="bold" fill="#161616">Completeness Indicator States</text>
+    
+    <!-- Critical (Red) -->
+    <rect x="50" y="510" width="400" height="80" rx="4" fill="#fff5f5" stroke="#DA1E28" stroke-width="2"/>
+    <rect x="60" y="525" width="380" height="12" rx="2" fill="#f0f0f0" stroke="#c0c0c0" stroke-width="1"/>
+    <rect x="60" y="525" width="76" height="12" rx="2" fill="#DA1E28"/>
+    <text x="60" y="560" font-size="11" fill="#DA1E28" font-weight="bold">🔴 20% Complete</text>
+    <text x="60" y="578" font-size="10" fill="#525252">Missing required fields</text>
+    
+    <!-- Warning (Orange) -->
+    <rect x="500" y="510" width="400" height="80" rx="4" fill="#fff9f0" stroke="#FF832B" stroke-width="2"/>
+    <rect x="510" y="525" width="380" height="12" rx="2" fill="#f0f0f0" stroke="#c0c0c0" stroke-width="1"/>
+    <rect x="510" y="525" width="285" height="12" rx="2" fill="#FF832B"/>
+    <text x="510" y="560" font-size="11" fill="#FF832B" font-weight="bold">🟠 75% Complete</text>
+    <text x="510" y="578" font-size="10" fill="#525252">Almost complete</text>
+    
+    <!-- Success (Green) -->
+    <rect x="950" y="510" width="400" height="80" rx="4" fill="#f0fdf4" stroke="#24A148" stroke-width="2"/>
+    <rect x="960" y="525" width="380" height="12" rx="2" fill="#f0f0f0" stroke="#c0c0c0" stroke-width="1"/>
+    <rect x="960" y="525" width="380" height="12" rx="2" fill="#24A148"/>
+    <text x="960" y="560" font-size="11" fill="#24A148" font-weight="bold">✅ 100% Complete</text>
+    <text x="960" y="578" font-size="10" fill="#525252">All required fields filled</text>
+  </g>
+  
+  <!-- Dark Theme Preview -->
+  <g id="dark-theme-preview">
+    <text x="50" y="650" font-size="20" font-weight="bold" fill="#161616">Dark Theme Color Map</text>
+    
+    <rect x="50" y="670" width="1300" height="100" rx="4" fill="#161616" stroke="#393939" stroke-width="1"/>
+    
+    <rect x="60" y="680" width="80" height="20" fill="#f4f4f4"/>
+    <text x="150" y="696" font-size="10" fill="white">#f4f4f4 (Primary Text)</text>
+    
+    <rect x="60" y="710" width="80" height="20" fill="#0f62fe"/>
+    <text x="150" y="726" font-size="10" fill="white">#0f62fe (Interactive)</text>
+    
+    <rect x="400" y="680" width="80" height="20" fill="#42be65"/>
+    <text x="490" y="696" font-size="10" fill="white">#42be65 (Success)</text>
+    
+    <rect x="400" y="710" width="80" height="20" fill="#ff932b"/>
+    <text x="490" y="726" font-size="10" fill="white">#ff932b (Warning)</text>
+    
+    <rect x="750" y="680" width="80" height="20" fill="#ff5050"/>
+    <text x="840" y="696" font-size="10" fill="white">#ff5050 (Error)</text>
+    
+    <rect x="750" y="710" width="80" height="20" fill="#0d3a66"/>
+    <text x="840" y="726" font-size="10" fill="white">#0d3a66 (Active Swim)</text>
+  </g>
+</svg>

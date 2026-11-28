@@ -2,7 +2,66 @@
 
 All notable changes to this project will be documented in this file.
 
-## 2.5.3 (2026-11-19)
+## Fork baseline - 2026-11-26
+
+- Add target architecture and fork project documentation.
+- Add a prioritized implementation backlog.
+- Add initial gaps for production Aurora PostgreSQL, IVD topology, operational/reporting proxy routing, recovery, and reusable GitOps boundaries.
+- Record repository/upstream safety and the decision to retain internal PostgreSQL for demo/development only.
+- Document the external Amazon Aurora PostgreSQL configuration contract and recovery record requirements.
+- Document the IVD/SDS production topology contract and block implementation where official proxy and replication lifecycle evidence is missing.
+- Add coordinated and independent recovery contracts with compatibility records for application, database, directory, and infrastructure.
+- Add a component-level TLS and secret-security baseline with explicit verification gates.
+- Add repeatable Helm render assertions for demo and external data-tier modes and a GitHub Actions validation workflow.
+- Add a read-only EKS validation runbook for Helm diff, Kubernetes inventory, smoke tests, Aurora evidence, IVD evidence, and TLS negotiation.
+- Record local pod-security, RBAC, network exposure, registry credential, and certificate-lifecycle findings; keep live EKS review open until an approved cluster context is available.
+- Add narrative-comment guidance and retrofit purpose headers across maintained scripts, Helm templates, and configuration files.
+- Record IBM Verify Directory 11.0.0 evidence for peer-to-peer container scaling, manual replica seeding, and proxy container configuration, with pinned-image verification still open.
+- Record IBM's commit-pinned Kubernetes replica test examples, including the principal stop/seed/restart sequence and single-replica proxy manifest; do not treat them as production-ready automation.
+- Record IBM's proxy ConfigMap, certificate/Secret, Service, and health-check examples, plus the first-restart data/schema upgrade behavior and open replicated-upgrade rollback questions.
+- Record IBM proxy backend failover, health-check, priority-tier, and proxy-instance failover behavior, including auto-failback exceptions and the need for client retries after proxy failover.
+- Record IBM proxy read/write routing, mirror server groups, and the distinction between connection reuse and unverified backend affinity across requests or proxy failover.
+- Record documented IVD TLS 1.3 server/client support and expand the EKS validation checklist to require independent protocol evidence for each component connection.
+- Record the analytics store's sample database and MQ TLS settings as conditional evidence, pending confirmation that the separate job is deployed and its environment overrides are known.
+- Record Liberty's documented TLS 1.3 configuration option while keeping pinned-JRE and negotiated-session verification open.
+- Record AWS's Aurora PostgreSQL TLS 1.3 version thresholds and flag the generated JDBC URL's missing explicit `sslmode` for IVIG behavior and certificate-validation verification.
+- Add a product configuration catalog and accepted native-format/YAML-wrapper direction; inventory current IVD, ISVDI, ISVART, MQ, and demo PostgreSQL option groups, include Analytics/Risk Engine in scope, and leave absent workloads and unverified schemas explicit.
+- Identify WebSphere Liberty `26.0.0.6` in the pinned IVIG image from registry manifest/config metadata without pulling layers or running the image; record the observed manifest digest and retain deployed-digest verification.
+- Add a Liberty configuration guide that separates installer YAML from Liberty settings and explains the inactive typed-YAML-to-additive-XML design.
+- Define the per-parameter documentation standard: purpose, type, default or unknown status, constraints, versioned source, Helm wiring, and helpful example.
+- Document every `httpEndpoint` attribute from the Liberty 26.0.0.6 reference and expand the commented, inactive values example accordingly.
+- Inventory Liberty 26.0.0.6 SSL/TLS, keystore, truststore, key-entry, and outbound-connection parameters; keep secret values out of the commented reference and chart defaults.
+- Document all 28 `httpOptions` attributes from the Liberty 26.0.0.6 reference and add them to the inactive commented values example.
+- Document versioned Liberty endpoint child elements, TCP options, and HTTP access logging; correct the reference model to place endpoint children beneath `httpEndpoint`.
+- Enumerate every key in the current IVD server YAML with its current value source, type, chart wiring, and vendor-schema verification status.
+- Enumerate every key in the current IVD proxy and seed YAML while distinguishing packaged configuration from deployed or destructive lifecycle behavior.
+- Enumerate every key in the current ISVDI dispatcher YAML with current values, types, and chart wiring while preserving FIPS and script initialization behavior.
+- Inventory current ISVART JSON, IBM MQ native settings, and demo PostgreSQL parameters and authentication rules; flag the MQ implicit-password and demo-only trust-rule caveats without changing runtime behavior.
+- Count and categorize the current 188 Analytics/Risk Engine properties across the three populated property files; keep workload wiring and product-schema validation open.
+- Trace active IVIG `values-config.yaml` settings through installer YAML, database/LDAP/mail property templates, credential injection, and external-secret switches; record current values separately from vendor defaults.
+- Flag the current Office 365 client-secret-to-ConfigMap path, the case-sensitive DB2/Oracle type mapping, and PostgreSQL JDBC TLS settings as verification/remediation items without changing runtime behavior.
+- Incorporate the extracted IBM Verify Directory 11.0.0 server, proxy, seed, Virtual Directory, and Web Administration Tool schema references into the product catalog; cross-check current server/proxy/seed paths and record required license fields, defaults, enums, and current-value divergences.
+- Add a comment-only YAML reference mapping all 294 IBM 11.0.0 IVD server, proxy, and seed schema definitions; keep the example outside the Helm chart and mark pinned-image compatibility as unverified.
+- Move the Office 365 client secret out of the generated properties ConfigMap and into the existing `extcreds` Secret/pre-initialization encryption workflow; document its external-secret key and add render assertions.
+- Normalize supported `db.dbtype` names case-insensitively, reject unsupported non-empty values, and test the generated DB2/Oracle/PostgreSQL properties; retain PostgreSQL JDBC TLS/certificate verification as an open runtime gate.
+
+## 2.5.4 (unreleased)
+
+- Add comprehensive commented configuration options to `isvdi_config.yaml`, `ldap_config.yaml`, and ISVART reference documentation to establish the full horizon of supported options without changing active defaults or behavior.
+- **TEMPLATE INTEGRATION WAVE**: Integrate all IN-PROGRESS configuration sections into active Helm templates:
+  - `config/adapters/isvdi_config.yaml`: Consume `values.services.isvdi.config` for logging, TLS, license overrides
+  - `config/ldap/ldap_config.yaml`: Consume `values.services.isvd.config` for server identity, audit flags, operation selection, TLS, password policy
+  - `config/ldap/proxy_config.yaml`: Consume `values.services.isvdproxy.config` for proxy identity, routing, consistency, TLS, audit
+  - `config/art/default.json`: Consume `values.services.isvart.config` for ports, TLS, timeouts, connections, logging, audit/metrics
+  - `config/db/postgres.conf`: Inject `values.services.postgres.config` overrides for connections, memory, WAL, SSL/TLS, logging
+  - `config/mq/isvgqm.ini`: Document override pattern for `values.services.mqlocal/mqshare.config` (future MQSC integration)
+  - Add comprehensive test value files for each product to validate override rendering
+  - Preserve all defaults and add conditional Helm logic to enable safe uncomment/enable patterns in values
+- Complete the product configuration catalog with full option inventory for ISVDI, IVD server/proxy/seed, ISVART, Liberty, MQ, demo PostgreSQL, and Analytics; link IBM 11.0.0 schema references and document which settings are templated versus file-defined.
+- Validate all 294 IVD 11.0.0 schema paths in extracted documentation and cross-reference them with current deployment values.
+- **NEW:** Expose all in-scope product configuration options through Helm values sections with 15-20 commented options per product (PostgreSQL, IVD, ISVDI, ISVART, MQ) covering identity, ports, TLS/SSL, logging, audit, licensing, authentication, and product-specific settings. All options remain commented to preserve defaults; uncomment to override native product behavior.
+
+## 2.5.3 (2026-11-26)
 
 This version optimizes health check probes and extends deadlock elimination
 

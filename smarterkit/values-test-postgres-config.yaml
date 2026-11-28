@@ -1,0 +1,28 @@
+# Test values for PostgreSQL configuration overrides
+# This file demonstrates how to uncomment and override PostgreSQL configuration options
+
+services:
+  postgres:
+    config:
+      # Test connection settings
+      maxConnections: 200
+      
+      # Test memory settings
+      sharedBuffers: "2GB"
+      effectiveCacheSize: "4GB"
+      
+      # Test WAL (Write-Ahead Logging)
+      walLevel: "replica"
+      maxWalSenders: 5
+      walKeepSize: "1GB"
+      
+      # Test SSL/TLS
+      sslEnabled: true
+      sslCertFile: "/var/lib/postgresql/server.crt"
+      sslKeyFile: "/var/lib/postgresql/server.key"
+      
+      # Test logging
+      logConnections: true
+      logDisconnections: true
+      logStatement: "all"
+      logMinDuration: 1000

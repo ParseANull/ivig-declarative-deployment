@@ -1,6 +1,8 @@
 {{/*
 Copyright IBM Corp. 2026
 SPDX-License-Identifier: MIT
+
+We provide the headless discovery endpoint used by the IVIG Hazelcast members.
 */}}
 apiVersion: v1
 kind: Service

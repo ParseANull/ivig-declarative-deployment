@@ -207,7 +207,8 @@ secrets/extcreds:
   "EXT_ISIMSYSTEM_PASSWORD": "******** ISIMSYSTEM_PASSWORD",
   "EXT_ITIMCIPHER_KEY": "********      ITIMCIPHER_KEY",
   "EXT_LDAP_PASSWORD": "********       LDAP_PASSWORD",
-  "EXT_MAIL_PASSWORD": "********       MAIL_PASSWORD"
+  "EXT_MAIL_PASSWORD": "********       MAIL_PASSWORD",
+  "EXT_OFFICE365_CLIENT_SECRET": "******** OFFICE365_CLIENT_SECRET"
 }
 
 secrets/metricscreds:

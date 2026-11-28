@@ -1,3 +1,5 @@
+# We give each Spark executor the same configuration and trust inputs as the
+# driver, keeping distributed work consistent across the analytics job.
 apiVersion: v1
 kind: Pod
 spec:

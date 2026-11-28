@@ -4,7 +4,13 @@ SPDX-License-Identifier: MIT
 */}}
 
 {{/*
-Dictionary entries of files matching a pattern within the certificate directory
+We centralize certificate selection and optional metadata rendering so
+resource templates share consistent behavior.
+*/}}
+
+{{/*
+We collect matching certificate files from the configured directory and render
+them as Secret data entries. Context: chart root (`.`).
 Usage: include "certs" (list . "{mq.key,mq.crt,isvgimRootCA.crt}")
 */}}
 {{- define "certs" }}
@@ -14,14 +20,12 @@ Usage: include "certs" (list . "{mq.key,mq.crt,isvgimRootCA.crt}")
 {{- end }}
 
 {{/*
-Looks up and returns an object under .Values.extra based on a string which
-represents a dot-separated path. The object found is either a string which will
-be dynamically rendered as a template, or a yaml structure to be included as-is.
-Optionally, one may pass a number to override the default indentation of 8.
-Gracefully handles missing or invalid path.
+We resolve a dot-separated path under .Values.extra and render either a
+template string or a YAML structure. An optional final argument overrides the
+default indentation of 8; missing paths produce no output. Context: chart root
+(`.`).
 
-Example use case: This named template may be used to add extra annotations or
-labels to pod templates (within deployments, stateful sets) or services.
+Example: use this helper to add annotations or labels to a Pod or Service.
 Usage: include "extra" (list . "annotations.pod.isvdi" 4)
 */}}
 {{- define "extra" }}

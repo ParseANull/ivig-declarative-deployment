@@ -2,6 +2,12 @@
 # Copyright IBM Corp. 2026
 # SPDX-License-Identifier: MIT
 
+# We align the ISVDI 11.0.0.1 JVM security policy with the chart's FIPS mode.
+# We select this file only when the configured image uses that product version.
+# Example: this versioned filename is selected from images.isvdi.
+
+# We replace the disabled-algorithm block so legacy protocols and ciphers are
+# rejected before the runtime opens TLS connections.
 sed -i -e '1113r /dev/stdin' -e '1113,1114d' /opt/IBM/TDI/jvm/jre/conf/security/java.security << 'EOF'
 jdk.tls.disabledAlgorithms=3DES_EDE_CBC, DES, DH keySize < 2048, DTLSv1.0, \
     EC keySize < 224, ECDH, MD5withRSA, NULL, RC4, SSLv3, TLSv1, TLSv1.1, anon, \
@@ -35,10 +41,12 @@ jdk.tls.disabledAlgorithms=3DES_EDE_CBC, DES, DH keySize < 2048, DTLSv1.0, \
     X25519, X448
 EOF
 
+# We choose the approved FIPS random generator for cryptographic operations.
 sed -i -e '527r /dev/stdin' -e '527d' /opt/IBM/TDI/jvm/jre/conf/security/java.security << 'EOF'
 securerandom.strongAlgorithms=SHA512DRBG:OpenJCEPlusFIPS
 EOF
 
+# We record the validated provider certificate metadata expected by the JVM.
 sed -i -e '174r /dev/stdin' -e '174,177d' /opt/IBM/TDI/jvm/jre/conf/security/java.security << 'EOF'
 RestrictedSecurity.OpenJCEPlusFIPS.FIPS140-3.desc.hash = SHA256:f905b6c69c3538c87ca915aacc502de55a6b711ed799da89afe872f87d4a9b3b
 RestrictedSecurity.OpenJCEPlusFIPS.FIPS140-3.desc.number = Certificate #4755
@@ -46,6 +54,7 @@ RestrictedSecurity.OpenJCEPlusFIPS.FIPS140-3.desc.policy = https://csrc.nist.gov
 RestrictedSecurity.OpenJCEPlusFIPS.FIPS140-3.desc.sunsetDate = 2029-08-08
 EOF
 
+# We place the FIPS provider first so the JVM selects it before fallback providers.
 sed -i -e '66r /dev/stdin' -e '66,77d' /opt/IBM/TDI/jvm/jre/conf/security/java.security << 'EOF'
 security.provider.1=com.ibm.crypto.plus.provider.OpenJCEPlusFIPS
 security.provider.2=SUN

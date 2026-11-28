@@ -1,3 +1,7 @@
+# We describe the second IVD configuration supplied to seed workflows; this
+# file alone does not create a second Kubernetes backend.
+# The current file is a subset of the native IVD schema; see the catalog for
+# versioned specification links and options not yet exposed through values.
 general:
   id: isvd-replica-2
   ports:

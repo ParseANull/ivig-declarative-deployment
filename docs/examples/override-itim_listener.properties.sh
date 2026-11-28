@@ -2,19 +2,18 @@
 # Copyright IBM Corp. 2026
 # SPDX-License-Identifier: MIT
 
-# Override RMI Dispatcher properties in Verify Directory Integrator container 
-#
-# This script is intented to be placed under smarterkit/config/adapters where it
-# will be automatically discovered any executed before Directory Integrator
-# starts.
+# We override selected RMI Dispatcher properties before Directory Integrator
+# starts. Copy this example to smarterkit/config/adapters to enable discovery.
+# Example: ./override-itim_listener.properties.sh
+# Side effect: edits itim_listener.properties inside the ISVDI container.
 
-# Replace the default value of an existing key in itim_listener.properties file.
-# Safe for alphanumeric keys and values, full BRE input sanitization not needed.
+# We replace an existing property rather than append a duplicate, keeping the
+# runtime's effective value unambiguous. Values must remain alphanumeric.
 set_prop() {
     sed -i "s/^$1=.*$/$1=$2/" "/opt/IBM/TDI/itim_listener.properties"
 }
 
-# Uncomment individual lines and adjust values to override the default setting.
+# We leave defaults commented so copying this file changes only chosen settings.
 
 #set_prop ALShutdownTimeout            300
 

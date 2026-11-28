@@ -1,0 +1,193 @@
+{{/*
+Copyright IBM Corp. 2026
+SPDX-License-Identifier: MIT
+
+IVD Proxy Deployment: active/passive operational LDAP proxy with high-consistency routing.
+
+Production topology considerations (see docs/LDAP-TOPOLOGY.md for details):
+- High-consistency enforces all reads and writes for a partition to the same backend
+- Backend affinity remains while that backend is healthy; failover to next available
+- No automatic failback; requires explicit promotion if primary backend recovers
+- Kubernetes pod replicas != directory replication topology
+- Pod affinity and node affinity help preserve consistent backend selection
+- Production deployment requires topology verification before enabling
+
+Current implementation notes:
+- Deployment and Service templates are ready for topology design review
+- Backend selection, health checks, and failover behavior are documented in proxy_config.yaml
+- TLS/certificate configuration follows the IVD server pattern
+- Access control uses namespace-scoped ServiceAccount
+
+Outstanding items for topology review (see LDAP-TOPOLOGY.md):
+- Backend priority tier configuration and auto-failback exception handling
+- Affinity rules to co-locate proxy and backend replicas (if appropriate)
+- Distinct Service/Deployment for optional reporting LDAP with converse routing
+- DNS/load-balancer integration for client-side failover
+*/}}
+{{- if and .Values.general.install.deployLdap .Values.services.isvdproxy.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: isvd-proxy
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: isvd-proxy
+spec:
+  replicas: {{ .Values.services.isvdproxy.replicas | default 2 }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: isvd-proxy
+  template:
+    metadata:
+      labels:
+        app: isvd-proxy
+        {{- include "extra" (list . "labels.pod.isvd-proxy") }}
+      annotations:
+        {{- include "extra" (list . "annotations.pod.isvd-proxy") }}
+    spec:
+      # We bind proxy to the namespace-scoped identity that can read its Secret.
+      serviceAccountName: isvd
+
+      {{- if not .Values.isOpenShift }}
+      # We match the configured container identity unless OpenShift supplies it.
+      securityContext:
+        runAsUser: {{ .Values.services.isvdproxy.user }}
+        fsGroup: {{ .Values.services.isvdproxy.group }}
+      {{- end }}
+
+      # We keep projected configuration separate from any persistent cache/state.
+      volumes:
+      - name: config-volume
+        projected:
+          defaultMode: 0640
+          sources:
+          - configMap:
+              name: isvgimldap
+          - secret:
+              name: isvdcerts
+      
+      {{- if .Values.services.isvdproxy.persistentCache.enabled }}
+      - name: cache-volume
+        persistentVolumeClaim:
+          claimName: proxy-cache-pvc
+      {{- end }}
+
+      imagePullSecrets:
+      - name: regcred
+
+      containers:
+      - name: isvd-proxy
+
+        # We keep the image configurable so environments can pin supported builds.
+        image: {{ .Values.images.isvdproxy }}
+        imagePullPolicy: IfNotPresent
+
+        # We expose the LDAPS listener and backend management ports.
+        ports:
+        - name: ldaps
+          containerPort: {{ .Values.services.isvdproxy.ports.ldapsproxy }}
+        - name: node
+          containerPort: {{ .Values.services.isvdproxy.ports.node }}
+          protocol: TCP
+
+        # We pass the mounted configuration path and namespace timezone.
+        env:
+        - name: YAML_CONFIG_FILE
+          value: /var/isvd/config/proxy_config.yaml
+        - name: TZ
+          value: ":{{ .Values.timezone }}"
+        
+        {{- if .Values.services.isvdproxy.config.debugEnabled }}
+        - name: DEBUG
+          value: "1"
+        {{- end }}
+
+        # We mount immutable config and optional persistent cache separately.
+        volumeMounts:
+        - name: config-volume
+          mountPath: /var/isvd/config
+        
+        {{- if .Values.services.isvdproxy.persistentCache.enabled }}
+        - name: cache-volume
+          mountPath: /var/isvd/cache
+        {{- end }}
+
+        # We let the image health script distinguish startup from sustained
+        # liveness, so a slow initial load is not mistaken for a dead service.
+        # Production deployments must tune timeouts based on observed initialization time.
+        livenessProbe:
+          exec:
+            command:
+            - /sbin/health_check.sh
+            - livenessProbe
+          initialDelaySeconds: {{ .Values.services.isvdproxy.probes.initialDelaySeconds }}
+          periodSeconds: {{ .Values.services.isvdproxy.probes.periodSeconds }}
+          failureThreshold: {{ .Values.services.isvdproxy.probes.failureThreshold }}
+          timeoutSeconds: {{ .Values.services.isvdproxy.probes.timeoutSeconds }}
+
+        readinessProbe:
+          exec:
+            command:
+            - /sbin/health_check.sh
+          initialDelaySeconds: {{ .Values.services.isvdproxy.probes.initialDelaySeconds }}
+          periodSeconds: {{ .Values.services.isvdproxy.probes.periodSeconds }}
+          failureThreshold: {{ .Values.services.isvdproxy.probes.failureThreshold }}
+          timeoutSeconds: {{ .Values.services.isvdproxy.probes.timeoutSeconds }}
+
+        {{- if .Values.services.isvdproxy.probes.startupFailureThreshold }}
+        startupProbe:
+          exec:
+            command:
+            - /sbin/health_check.sh
+          initialDelaySeconds: 0
+          periodSeconds: 10
+          failureThreshold: {{ .Values.services.isvdproxy.probes.startupFailureThreshold }}
+          timeoutSeconds: {{ .Values.services.isvdproxy.probes.timeoutSeconds }}
+        {{- end }}
+
+        # Resource requests and limits for proxy workload
+        {{- if .Values.services.isvdproxy.resources }}
+        resources:
+          {{- if .Values.services.isvdproxy.resources.requests }}
+          requests:
+            {{- if .Values.services.isvdproxy.resources.requests.memory }}
+            memory: {{ .Values.services.isvdproxy.resources.requests.memory }}
+            {{- end }}
+            {{- if .Values.services.isvdproxy.resources.requests.cpu }}
+            cpu: {{ .Values.services.isvdproxy.resources.requests.cpu }}
+            {{- end }}
+          {{- end }}
+          {{- if .Values.services.isvdproxy.resources.limits }}
+          limits:
+            {{- if .Values.services.isvdproxy.resources.limits.memory }}
+            memory: {{ .Values.services.isvdproxy.resources.limits.memory }}
+            {{- end }}
+            {{- if .Values.services.isvdproxy.resources.limits.cpu }}
+            cpu: {{ .Values.services.isvdproxy.resources.limits.cpu }}
+            {{- end }}
+          {{- end }}
+        {{- end }}
+
+      {{- if .Values.services.isvdproxy.affinity }}
+      # Affinity rules for backend colocation or node placement (topology-dependent)
+      affinity:
+        {{- if .Values.services.isvdproxy.affinity.podAffinity }}
+        podAffinity:
+          {{- toYaml .Values.services.isvdproxy.affinity.podAffinity | nindent 10 }}
+        {{- end }}
+        {{- if .Values.services.isvdproxy.affinity.podAntiAffinity }}
+        podAntiAffinity:
+          {{- toYaml .Values.services.isvdproxy.affinity.podAntiAffinity | nindent 10 }}
+        {{- end }}
+        {{- if .Values.services.isvdproxy.affinity.nodeAffinity }}
+        nodeAffinity:
+          {{- toYaml .Values.services.isvdproxy.affinity.nodeAffinity | nindent 10 }}
+        {{- end }}
+      {{- end }}
+
+{{- end }}

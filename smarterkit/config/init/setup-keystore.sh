@@ -2,7 +2,12 @@
 # Copyright IBM Corp. 2026
 # SPDX-License-Identifier: MIT
 
-# Enable debug mode
+# We create the runtime keystore only when it is absent, then inject the
+# externally supplied data-encryption key without persisting it in chart values.
+# Input: mounted configuration and EXT_ITIMCIPHER_KEY; output: runtime keystore.
+# Example: pre-init.sh invokes this helper before credential injection.
+
+# We enable command tracing only when the explicit debug switch is true.
 DEBUG=${DEBUG_INIT:-"false"}
 DEBUG=$(echo $DEBUG | awk '{ print tolower($1) }')
 if [ "$DEBUG" = "true" ]; then
@@ -18,9 +23,11 @@ ${IM_HOME}/data:${KERNEL_SERVICE_JAR}:/work/init/cipherkey-injector.jar:\
 
 echo "Starting SETUP-KEYSTORE script"
 
+# We generate a one-time keystore password for this runtime keystore.
 KS=${IM_HOME}/data/keystore/itimKeystore.jceks
 KEYPASS=$(/work/randomPassword.sh)
 
+# We preserve an existing keystore to avoid replacing keys used by stored data.
 if [ ! -f $KS ]; then
   "$JAVA" -cp "$CLASSPATH" com.ibm.itim.container.install.KeystoreConfig $IM_HOME $KEYPASS || exit 7
   if [ "x$EXT_ITIMCIPHER_KEY"  = "x"  ]; then

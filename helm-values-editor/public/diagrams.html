@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helm Values Editor - Diagrams & Specifications</title>
+    <style>
+        body {
+            font-family: 'IBM Plex Sans', Arial, sans-serif;
+            line-height: 1.6;
+            color: #161616;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #0043CE;
+            border-bottom: 3px solid #0043CE;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        
+        h2 {
+            color: #161616;
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+        
+        .diagram-section {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .diagram-title {
+            background: #f9f9f9;
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .diagram-title h3 {
+            margin: 0 0 5px 0;
+            color: #0043CE;
+        }
+        
+        .diagram-title p {
+            margin: 0;
+            color: #525252;
+            font-size: 14px;
+        }
+        
+        .diagram-container {
+            padding: 20px;
+            overflow-x: auto;
+        }
+        
+        svg {
+            width: 100%;
+            height: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+        }
+        
+        .diagram-info {
+            background: #E6F2FF;
+            border-left: 4px solid #0043CE;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        
+        .diagram-info strong {
+            color: #0043CE;
+        }
+        
+        .navigation {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .navigation a {
+            display: inline-block;
+            margin-right: 15px;
+            color: #0043CE;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 5px;
+            transition: border-color 0.2s;
+        }
+        
+        .navigation a:hover {
+            border-bottom-color: #0043CE;
+        }
+        
+        .back-link {
+            margin-bottom: 20px;
+        }
+        
+        .back-link a {
+            color: #525252;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .back-link a:hover {
+            color: #0043CE;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .diagram-container {
+                padding: 10px;
+            }
+            
+            svg {
+                min-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="back-link">
+            <a href="/">← Back to Editor</a>
+        </div>
+        
+        <h1>Helm Values Editor - Visual Specifications</h1>
+        <p style="color: #525252; font-size: 16px;">Complete vector-based diagrams and design specifications for the Helm Values Editor UI</p>
+        
+        <div class="navigation">
+            <strong>Quick Navigation:</strong>
+            <a href="#panel-layout">Panel Layout</a>
+            <a href="#color-palette">Color Palette</a>
+            <a href="#configuration-flow">Configuration Flow</a>
+            <a href="#responsive">Responsive Design</a>
+        </div>
+        
+        <!-- Panel Layout Diagram -->
+        <div class="diagram-section" id="panel-layout">
+            <div class="diagram-title">
+                <h3>Panel Layout Overview</h3>
+                <p>Complete UI layout showing the editor panel, profile selector, completeness indicator, swimlanes, and form fields</p>
+            </div>
+            <div class="diagram-container">
+                <div class="diagram-info">
+                    <strong>Layout Details:</strong> This diagram shows the complete panel layout with all major components. The left side displays the architecture diagram (gray background), while the right side shows the configuration panel (white background) with all interactive elements including profile pills, progress bar, and form fields.
+                </div>
+                <svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#999"/>
+                        </marker>
+                    </defs>
+                    
+                    <!-- Background -->
+                    <rect width="1600" height="900" fill="#ffffff"/>
+                    
+                    <!-- Diagram Section (Left) -->
+                    <g id="diagram-section">
+                        <rect x="0" y="0" width="1050" height="900" fill="#f4f4f4" stroke="#e0e0e0" stroke-width="2"/>
+                        <text x="50" y="40" font-size="18" font-weight="bold" fill="#161616">Architecture Diagram</text>
+                        
+                        <!-- Product nodes -->
+                        <circle cx="250" cy="200" r="40" fill="#0043CE" stroke="#003399" stroke-width="2"/>
+                        <text x="250" y="210" font-size="12" text-anchor="middle" fill="white" font-weight="bold">IVIG</text>
+                        
+                        <circle cx="400" cy="200" r="40" fill="#0043CE" stroke="#003399" stroke-width="2"/>
+                        <text x="400" y="210" font-size="12" text-anchor="middle" fill="white" font-weight="bold">IVD</text>
+                        
+                        <circle cx="550" cy="200" r="40" fill="#0043CE" stroke="#003399" stroke-width="2"/>
+                        <text x="550" y="210" font-size="12" text-anchor="middle" fill="white" font-weight="bold">Proxy</text>
+                        
+                        <circle cx="700" cy="200" r="40" fill="#0043CE" stroke="#003399" stroke-width="2"/>
+                        <text x="700" y="210" font-size="12" text-anchor="middle" fill="white" font-weight="bold">SDI</text>
+                        
+                        <circle cx="850" cy="200" r="40" fill="#0043CE" stroke="#003399" stroke-width="2"/>
+                        <text x="850" y="210" font-size="12" text-anchor="middle" fill="white" font-weight="bold">DB</text>
+                        
+                        <!-- Connection lines -->
+                        <line x1="290" y1="200" x2="360" y2="200" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <line x1="440" y1="200" x2="510" y2="200" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <line x1="590" y1="200" x2="660" y2="200" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <line x1="740" y1="200" x2="810" y2="200" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+                    </g>
+                    
+                    <!-- Panel Section (Right) -->
+                    <g id="editor-panel">
+                        <rect x="1050" y="0" width="550" height="900" fill="#ffffff" stroke="#d0d0d0" stroke-width="2"/>
+                        
+                        <!-- Panel Header -->
+                        <rect x="1050" y="0" width="550" height="60" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="1"/>
+                        <text x="1070" y="35" font-size="16" font-weight="bold" fill="#161616">IVIG / WebSphere Liberty</text>
+                        
+                        <!-- Pin button -->
+                        <circle cx="1550" cy="30" r="12" fill="none" stroke="#525252" stroke-width="2"/>
+                        <text x="1545" y="37" font-size="20" text-anchor="middle" fill="#525252">📌</text>
+                        
+                        <!-- Close button -->
+                        <circle cx="1580" cy="30" r="12" fill="none" stroke="#525252" stroke-width="2"/>
+                        <text x="1575" y="37" font-size="16" text-anchor="middle" fill="#525252">✕</text>
+                        
+                        <!-- Profile Selector -->
+                        <text x="1070" y="90" font-size="13" font-weight="bold" fill="#161616">🎚️ DEPLOYMENT PROFILE</text>
+                        <rect x="1070" y="100" width="210" height="40" rx="4" fill="#0043CE"/>
+                        <circle cx="1085" cy="120" r="6" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+                        <text x="1105" y="128" font-size="12" fill="white" font-weight="bold">Minimal - Basic setup</text>
+                        
+                        <rect x="1300" y="100" width="210" height="40" rx="4" fill="#f4f4f4" stroke="#c0c0c0" stroke-width="1"/>
+                        <circle cx="1315" cy="120" r="6" fill="white" stroke="#c0c0c0" stroke-width="1"/>
+                        <text x="1335" y="128" font-size="12" fill="#525252">HA - Multi-region</text>
+                        
+                        <!-- Completeness Indicator -->
+                        <text x="1070" y="165" font-size="13" font-weight="bold" fill="#161616">Progress</text>
+                        <rect x="1070" y="175" width="440" height="12" rx="2" fill="#e8e8e8" stroke="#c0c0c0" stroke-width="1"/>
+                        <rect x="1070" y="175" width="220" height="12" rx="2" fill="#24A148"/>
+                        <text x="1070" y="200" font-size="11" fill="#24A148" font-weight="bold">✓ 50% Complete</text>
+                        
+                        <!-- Configuration Section -->
+                        <text x="1070" y="240" font-size="13" font-weight="bold" fill="#161616">⚙️ CONFIGURATION</text>
+                        <text x="1070" y="265" font-size="12" fill="#161616">Replicas: <tspan fill="#DA1E28">*</tspan></text>
+                        <rect x="1070" y="275" width="430" height="32" rx="2" fill="white" stroke="#0043CE" stroke-width="2"/>
+                        <line x1="1070" y1="275" x2="1070" y2="307" stroke="#0043CE" stroke-width="3"/>
+                        <text x="1080" y="300" font-size="12" fill="#525252">2</text>
+                        
+                        <!-- Endpoints Section -->
+                        <text x="1070" y="345" font-size="13" font-weight="bold" fill="#161616">🔗 APPLICABLE ENDPOINTS</text>
+                        
+                        <!-- Active Swimlane -->
+                        <rect x="1070" y="355" width="430" height="80" rx="4" fill="#E6F2FF" stroke="#0043CE" stroke-width="2"/>
+                        <line x1="1072" y1="355" x2="1072" y2="435" stroke="#0043CE" stroke-width="3"/>
+                        <text x="1090" y="375" font-size="12" fill="#0043CE" font-weight="bold">✅ IVIG / Liberty (active)</text>
+                        
+                        <rect x="1090" y="390" width="60" height="20" rx="2" fill="#0043CE"/>
+                        <text x="1120" y="405" font-size="10" text-anchor="middle" fill="white" font-weight="bold">GET</text>
+                        
+                        <rect x="1160" y="390" width="140" height="20" rx="2" fill="white" stroke="#999" stroke-width="1"/>
+                        <text x="1230" y="405" font-size="10" text-anchor="middle" fill="#161616">/config</text>
+                        
+                        <rect x="1090" y="415" width="60" height="20" rx="2" fill="#24A148"/>
+                        <text x="1120" y="430" font-size="10" text-anchor="middle" fill="white" font-weight="bold">POST</text>
+                        
+                        <rect x="1160" y="415" width="140" height="20" rx="2" fill="white" stroke="#999" stroke-width="1"/>
+                        <text x="1230" y="430" font-size="10" text-anchor="middle" fill="#161616">/deploy</text>
+                        
+                        <!-- Inactive Swimlane -->
+                        <rect x="1070" y="445" width="430" height="80" rx="4" fill="#E8E8E8" stroke="#A8A8A8" stroke-width="1" opacity="0.6"/>
+                        <line x1="1072" y1="445" x2="1072" y2="525" stroke="#A8A8A8" stroke-width="3"/>
+                        <text x="1090" y="465" font-size="12" fill="#A8A8A8" font-weight="bold">⊘ IBM Verify Directory</text>
+                        
+                        <rect x="1090" y="480" width="60" height="20" rx="2" fill="#A8A8A8"/>
+                        <text x="1120" y="495" font-size="10" text-anchor="middle" fill="white" font-weight="bold">GET</text>
+                        
+                        <rect x="1160" y="480" width="140" height="20" rx="2" fill="white" stroke="#999" stroke-width="1"/>
+                        <text x="1230" y="495" font-size="10" text-anchor="middle" fill="#161616">/topology</text>
+                        
+                        <!-- YAML Preview -->
+                        <text x="1070" y="570" font-size="13" font-weight="bold" fill="#161616">📄 YAML PREVIEW</text>
+                        <rect x="1070" y="580" width="430" height="140" rx="2" fill="#f4f4f4" stroke="#c0c0c0" stroke-width="1"/>
+                        <text x="1080" y="600" font-size="10" fill="#161616" font-family="monospace">ivig:</text>
+                        <text x="1090" y="618" font-size="10" fill="#161616" font-family="monospace">  replicas: 2</text>
+                        <text x="1090" y="636" font-size="10" fill="#161616" font-family="monospace">  resources:</text>
+                        <text x="1100" y="654" font-size="10" fill="#161616" font-family="monospace">    cpu: 1000m</text>
+                        <text x="1100" y="672" font-size="10" fill="#161616" font-family="monospace">    memory: 1Gi</text>
+                        <text x="1090" y="690" font-size="10" fill="#161616" font-family="monospace">  tls: enabled</text>
+                        <text x="1090" y="708" font-size="10" fill="#161616" font-family="monospace">  affinity: strict</text>
+                        
+                        <!-- Action Buttons -->
+                        <rect x="1070" y="790" width="200" height="40" rx="4" fill="white" stroke="#c0c0c0" stroke-width="1"/>
+                        <text x="1170" y="820" font-size="12" text-anchor="middle" fill="#161616" font-weight="bold">Cancel</text>
+                        
+                        <rect x="1300" y="790" width="200" height="40" rx="4" fill="#0043CE"/>
+                        <text x="1400" y="820" font-size="12" text-anchor="middle" fill="white" font-weight="bold">Save Changes</text>
+                    </g>
+                </svg>
+            </div>
+        </div>
+        
+        <!-- Color Palette Diagram -->
+        <div class="diagram-section" id="color-palette">
+            <div class="diagram-title">
+                <h3>Color Palette & Theme Specifications</h3>
+                <p>Complete color specifications for light and dark themes with swimlane and completeness indicator states</p>
+            </div>
+            <div class="diagram-container">
+                <div class="diagram-info">
+                    <strong>Color Specifications:</strong> All colors follow IBM Carbon Design System standards. Light theme optimized for daytime readability; dark theme reduces eye strain in low-light environments.
+                </div>
+                <embed src="./diagrams/color-palette.svg" type="image/svg+xml" style="width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 4px;"/>
+            </div>
+        </div>
+        
+        <!-- Configuration Flow Diagram -->
+        <div class="diagram-section" id="configuration-flow">
+            <div class="diagram-title">
+                <h3>Configuration Profile Flow</h3>
+                <p>Workflow showing profile selection, field requirements, and configuration comparison</p>
+            </div>
+            <div class="diagram-container">
+                <div class="diagram-info">
+                    <strong>Workflow:</strong> Users select environment, choose profile (Minimal/HA), fill required fields, and save. Progress tracking shows completion percentage through each step.
+                </div>
+                <embed src="./diagrams/configuration-flow.svg" type="image/svg+xml" style="width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 4px;"/>
+            </div>
+        </div>
+        
+        <!-- Responsive Breakpoints Diagram -->
+        <div class="diagram-section" id="responsive">
+            <div class="diagram-title">
+                <h3>Responsive Design Breakpoints</h3>
+                <p>Layout adaptation across desktop, tablet, and mobile devices</p>
+            </div>
+            <div class="diagram-container">
+                <div class="diagram-info">
+                    <strong>Responsive Strategy:</strong> Desktop shows side-by-side layout (70% diagram, 30% panel). Tablet uses overlay modal. Mobile uses full-width stacked layout with 300ms slide animation.
+                </div>
+                <embed src="./diagrams/responsive-breakpoints.svg" type="image/svg+xml" style="width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 4px;"/>
+            </div>
+        </div>
+        
+        <!-- Summary -->
+        <div class="diagram-section">
+            <div class="diagram-title">
+                <h3>Specifications Summary</h3>
+            </div>
+            <div class="diagram-container">
+                <h4>Panel Dimensions</h4>
+                <ul>
+                    <li><strong>Desktop:</strong> 420px fixed width, right-aligned</li>
+                    <li><strong>Tablet:</strong> 420px overlay modal, slides from right</li>
+                    <li><strong>Mobile:</strong> Full screen (100% width)</li>
+                </ul>
+                
+                <h4>Animation Timings</h4>
+                <ul>
+                    <li><strong>Panel slide-in:</strong> 300ms ease-out</li>
+                    <li><strong>Completeness bar fill:</strong> 200ms smooth transition</li>
+                    <li><strong>Button hover:</strong> Instant with shadow effect</li>
+                    <li><strong>Theme switch:</strong> Instant via CSS variables</li>
+                </ul>
+                
+                <h4>Keyboard Shortcuts</h4>
+                <ul>
+                    <li><strong>ESC:</strong> Close panel</li>
+                    <li><strong>Ctrl+S / Cmd+S:</strong> Save configuration</li>
+                    <li><strong>Ctrl+P / Cmd+P:</strong> Toggle panel pin</li>
+                    <li><strong>Tab / Shift+Tab:</strong> Navigate form fields</li>
+                </ul>
+                
+                <h4>Color Palette</h4>
+                <ul>
+                    <li><strong>Primary Interactive:</strong> #0043CE (IBM Blue)</li>
+                    <li><strong>Success:</strong> #24A148 (IBM Green)</li>
+                    <li><strong>Warning:</strong> #FF832B (IBM Orange)</li>
+                    <li><strong>Error:</strong> #DA1E28 (IBM Red)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

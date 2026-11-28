@@ -1,7 +1,19 @@
+# We describe the proxy's backend groups and high-consistency routing inputs.
+# We currently package this configuration without deploying a proxy workload.
+# The catalog links the full versioned proxy schema and tracks the missing
+# environment-value and workload pass-through.
 general:
+  {{- if .Values.services.isvdproxy.config.proxyId }}
+  id: {{ .Values.services.isvdproxy.config.proxyId }}
+  {{- else }}
   id: isvd-proxy
+  {{- end }}
   ports:
+    {{- if .Values.services.isvdproxy.config.ldapPort }}
+    ldap: {{ .Values.services.isvdproxy.config.ldapPort }}
+    {{- else }}
     ldap: 0
+    {{- end }}
     ldaps: {{ .Values.services.isvdproxy.ports.ldapsproxy }}
   license:
   admin:
@@ -9,20 +21,43 @@ general:
     pwd: "secret:isvdcred/adminpwd"
   ssl:
     fips: {{ .Values.fips }}
+    {{- if .Values.services.isvdproxy.config.tlsProtocols }}
+    protocols:
+      {{- range .Values.services.isvdproxy.config.tlsProtocols }}
+      - "{{ . }}"
+      {{- end }}
+    {{- else }}
     protocols:
       - "TLS12"
       - "TLS13"
+    {{- end }}
+    {{- if .Values.services.isvdproxy.config.tlsAuthMode }}
+    auth: {{ .Values.services.isvdproxy.config.tlsAuthMode }}
+    {{- end }}
+    {{- if .Values.services.isvdproxy.config.tlsCertLabel }}
+    cert-label: "{{ .Values.services.isvdproxy.config.tlsCertLabel }}"
+    {{- else }}
     cert-label: "isvgim"
+    {{- end }}
+  {{- if .Values.services.isvdproxy.config.auditEnabled }}
   audit:
-    enabled: {{ .Values.services.isvdproxy.auditlog }}
+    enabled: {{ .Values.services.isvdproxy.config.auditEnabled | lower }}
+  {{- else }}
+  audit:
+    enabled: {{ .Values.services.isvdproxy.auditlog | lower }}
+  {{- end }}
   key-stash: B64:GAAAAHM1Q2lqMCtLYVppZUhOemprZi9XSGc9PThOcHIiXmA9RlB0Rji/nsd3MpTYvRzUn5joE804v57HdzKU2L0c1J+Y6BPNnceUEUr3I0I4v57HdzKU2L0c1J+Y6BPNnceUEUr3I0I/+VsYL0fIEQ==
 
 proxy:
   suffixes:
   - name: "isvgim"
-    num-partitions: 1
+    num-partitions: {{ .Values.services.isvdproxy.config.numPartitions | default 1 }}
     base: {{ .Values.services.isvd.rootSuffix | quote }}
+    {{- if .Values.services.isvdproxy.config.highConsistency }}
+    high-consistency: {{ .Values.services.isvdproxy.config.highConsistency | lower }}
+    {{- else }}
     high-consistency: true
+    {{- end }}
     servers:
       - name: "isvd-replica-1"
         role: "primarywrite"

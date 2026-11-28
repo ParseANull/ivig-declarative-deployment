@@ -1,4 +1,29 @@
+# We exclude generated credentials, license overrides, outputs, and local PKI
+# so routine setup cannot accidentally add sensitive or generated files to Git.
 smarterkit/secrets.yaml
 smarterkit/lic*.yaml
 smarterkit/out*/
 smarterkit/config/certs/
+
+# We keep Python environments and generated test artifacts out of the repository.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# We keep Node dependencies, frontend builds, and browser-test output local.
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
